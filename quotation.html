@@ -11,6 +11,9 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -192,9 +195,15 @@
         <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Quotation Admin Panel</h2>
         <p class="text-sm text-zinc-400 mt-1">Manage projectors, sound system packages, all product images, rates, GST settings, and customer quotation requests. Changes sync live to the builder.</p>
       </div>
-      <button type="button" id="backToBuilderBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl gold-gradient text-black text-sm font-bold self-start sm:self-auto">
-        <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Quotation Builder
-      </button>
+      <div class="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+        <span id="adminUserBadge" class="hidden text-xs px-3 py-1.5 rounded-lg border border-cinema-border bg-cinema-card text-zinc-300"></span>
+        <button type="button" id="adminLogoutBtn" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-red-500/40 text-red-300 hover:bg-red-950/40 text-xs font-semibold">
+          <i data-lucide="log-out" class="w-4 h-4"></i> Logout
+        </button>
+        <button type="button" id="backToBuilderBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl gold-gradient text-black text-sm font-bold">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Quotation Builder
+        </button>
+      </div>
     </div>
 
     <!-- Admin Tabs -->
@@ -210,6 +219,28 @@
 
     <div id="adminTabContent" class="mt-6"></div>
   </section>
+
+  <!-- Firebase Admin Google Login Modal -->
+  <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl border border-cinema-gold/40 bg-cinema-surface p-6 space-y-5 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-widest text-cinema-gold">Eyvox Global Admin</div>
+          <h3 class="font-display text-xl font-bold text-white mt-1">Admin Sign In</h3>
+        </div>
+        <button type="button" id="closeAdminLoginBtn" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-cinema-elevated">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-zinc-400 leading-relaxed">
+        Sign in with the authorized Eyvox Global admin Google account (<strong class="text-zinc-200">eyvoxglobal@gmail.com</strong>) to manage products, Cloudinary images, pricing, and customer quotations.
+      </p>
+      <button type="button" id="googleAdminSignInBtn" class="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl gold-gradient text-black text-sm font-bold shadow-lg shadow-cinema-gold/20 hover:brightness-110 transition-all">
+        <i data-lucide="shield-check" class="w-4 h-4"></i> Sign in with Google
+      </button>
+      <p id="adminLoginError" class="hidden text-xs text-red-400 bg-red-950/40 border border-red-500/40 rounded-lg p-3"></p>
+    </div>
+  </div>
 
   <!-- Admin Quote Detail Modal -->
   <div id="quoteDetailModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -306,6 +337,40 @@
     ];
 
     const EYVOX_LOGO_URL = "https://res.cloudinary.com/zo4glrb3/image/upload/v1796108308/e635bnwnk5dhkmftnk7c.png";
+
+    // =========================================================================
+    // CLOUDINARY & FIREBASE CONFIGURATION (EYVOX GLOBAL)
+    // =========================================================================
+    const CLOUDINARY_CLOUD_NAME = "zo4glrb3";
+    const CLOUDINARY_UPLOAD_PRESET = "eyvoxglobal";
+    const ADMIN_EMAIL = "eyvoxglobal@gmail.com";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCx7yrecRr5BfKmFLNlPw3vIUOdiZwBJlw",
+      authDomain: "eyvox-4049b.firebaseapp.com",
+      databaseURL: "https://eyvox-4049b-default-rtdb.firebaseio.com",
+      projectId: "eyvox-4049b",
+      storageBucket: "eyvox-4049b.firebasestorage.app",
+      messagingSenderId: "768213268781",
+      appId: "1:768213268781:web:655ffc7362b99cf43dbba4",
+      measurementId: "G-5NK62CM7M7"
+    };
+
+    let fbAuth = null;
+    let fbDb = null;
+    let currentAdminUser = null;
+
+    try {
+      if (window.firebase && !firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      if (window.firebase) {
+        fbAuth = firebase.auth();
+        fbDb = firebase.firestore();
+      }
+    } catch (e) {
+      console.warn("Firebase init warning:", e);
+    }
 
     const BANK_DETAILS = {
       accountName: "EYVOX GLOBAL",
@@ -475,6 +540,44 @@
 
     function saveCatalog(cat) {
       try { localStorage.setItem(STORAGE_CATALOG_KEY, JSON.stringify(cat)); } catch (e) {}
+      if (fbDb && currentAdminUser && currentAdminUser.email && currentAdminUser.email.toLowerCase() === ADMIN_EMAIL) {
+        fbDb.collection('quotation_config').doc('main').set(cat, { merge: true })
+          .catch((err) => {
+            console.warn('Firestore catalog save error:', err);
+            showToast('Saved locally. Check Firestore rules to sync to cloud.', 'error');
+          });
+      }
+    }
+
+    async function syncCatalogFromFirestore() {
+      if (!fbDb) return;
+      try {
+        const snap = await fbDb.collection('quotation_config').doc('main').get();
+        if (snap.exists) {
+          const remote = snap.data();
+          const def = getDefaultCatalog();
+          if (remote && remote.rates) {
+            remote.images = { ...def.images, ...(remote.images || {}) };
+            remote.itemTexts = { ...def.itemTexts, ...(remote.itemTexts || {}) };
+            if (!Array.isArray(remote.projectors)) remote.projectors = def.projectors;
+            if (!Array.isArray(remote.soundSystems)) remote.soundSystems = def.soundSystems;
+            if (!Array.isArray(remote.seats)) remote.seats = def.seats;
+            if (!Array.isArray(remote.screens)) remote.screens = def.screens;
+            if (!Array.isArray(remote.roomPresets)) remote.roomPresets = def.roomPresets;
+            catalog = remote;
+            try { localStorage.setItem(STORAGE_CATALOG_KEY, JSON.stringify(catalog)); } catch (e) {}
+            if (state.projectorId && !catalog.projectors.some(p => p.id === state.projectorId)) {
+              state.projectorId = catalog.projectors[0] ? catalog.projectors[0].id : null;
+            }
+            if (state.soundSystemId && state.soundSystemId !== 'none' && !catalog.soundSystems.some(x => x.id === state.soundSystemId)) {
+              state.soundSystemId = catalog.soundSystems[0] ? catalog.soundSystems[0].id : 'none';
+            }
+            renderAll();
+          }
+        }
+      } catch (e) {
+        console.warn('Firestore catalog load skipped:', e);
+      }
     }
 
     function loadSubmittedQuotes() {
@@ -492,33 +595,71 @@
       try { localStorage.setItem(STORAGE_QUOTES_KEY, JSON.stringify(list)); } catch (e) {}
     }
 
+    async function syncQuotesFromFirestore() {
+      if (!fbDb || !currentAdminUser || currentAdminUser.email.toLowerCase() !== ADMIN_EMAIL) return;
+      try {
+        const snap = await fbDb.collection('submitted_quotations').orderBy('createdAt', 'desc').get();
+        const remoteList = [];
+        snap.forEach(docSnap => {
+          remoteList.push({ ...docSnap.data(), _docId: docSnap.id });
+        });
+        if (remoteList.length > 0) {
+          submittedQuotes = remoteList;
+          saveSubmittedQuotes(submittedQuotes);
+          if (state.viewMode === 'admin') renderAdminPanel();
+        }
+      } catch (e) {
+        console.warn('Firestore quotes load warning:', e);
+      }
+    }
+
     let catalog = loadCatalog();
     let submittedQuotes = loadSubmittedQuotes();
 
-    // Helper to resize uploaded admin images to lightweight JPEG data URL
-    function readAndResizeImage(file, callback) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          const maxW = 640, maxH = 480;
-          let w = img.width, h = img.height;
-          if (w > maxW || h > maxH) {
-            const ratio = Math.min(maxW / w, maxH / h);
-            w = Math.round(w * ratio);
-            h = Math.round(h * ratio);
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
-          callback(canvas.toDataURL('image/jpeg', 0.82));
+    // Upload admin images directly to Cloudinary (zo4glrb3 / eyvoxglobal), with graceful local resize fallback
+    async function readAndResizeImage(file, callback) {
+      showToast('Uploading image to Cloudinary...', 'info');
+      try {
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        if (res.ok && data.secure_url) {
+          showToast('Image uploaded to Cloudinary successfully.', 'success');
+          callback(data.secure_url);
+          return;
+        }
+        throw new Error((data.error && data.error.message) || 'Cloudinary upload failed');
+      } catch (err) {
+        console.warn('Cloudinary upload fallback:', err);
+        showToast('Cloudinary upload unavailable (check Unsigned preset). Using local image preview.', 'error');
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 640, maxH = 480;
+            let w = img.width, h = img.height;
+            if (w > maxW || h > maxH) {
+              const ratio = Math.min(maxW / w, maxH / h);
+              w = Math.round(w * ratio);
+              h = Math.round(h * ratio);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            callback(canvas.toDataURL('image/jpeg', 0.82));
+          };
+          img.onerror = () => callback(e.target.result);
+          img.src = e.target.result;
         };
-        img.onerror = () => callback(e.target.result);
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
+        reader.readAsDataURL(file);
+      }
     }
 
     // =========================================================================
@@ -3114,6 +3255,10 @@
             const q = submittedQuotes.find(item => item.id === id);
             if (q) generateQuotationPDF(q);
           } else if (action === 'del-quote') {
+            const targetQ = submittedQuotes.find(item => item.id === id);
+            if (fbDb && targetQ && targetQ._docId) {
+              fbDb.collection('submitted_quotations').doc(targetQ._docId).delete().catch(() => {});
+            }
             submittedQuotes = submittedQuotes.filter(item => item.id !== id);
             saveSubmittedQuotes(submittedQuotes);
             showToast('Quotation deleted.', 'info');
@@ -3127,6 +3272,9 @@
           const q = submittedQuotes.find(item => item.id === sel.dataset.quoteStatus);
           if (q) {
             q.status = sel.value;
+            if (fbDb && q._docId) {
+              fbDb.collection('submitted_quotations').doc(q._docId).update({ status: q.status }).catch(() => {});
+            }
             saveSubmittedQuotes(submittedQuotes);
             showToast(`Quotation ${q.id} marked as ${q.status}.`, 'success');
           }
@@ -3521,12 +3669,29 @@
 
       const submitQuoteBtn = document.getElementById('submitQuoteBtn');
       if (submitQuoteBtn) {
-        submitQuoteBtn.addEventListener('click', () => {
+        submitQuoteBtn.addEventListener('click', async () => {
           if (!validateCustomerDetails()) return;
           const rec = buildQuoteRecord();
+          rec.createdAt = Date.now();
+          // Strip heavy base64 images before saving to Firestore (keep clean URLs)
+          const cloudRec = {
+            ...rec,
+            items: rec.items.map(it => ({
+              ...it,
+              image: (it.image && it.image.startsWith('http')) ? it.image : ''
+            }))
+          };
+          if (fbDb) {
+            try {
+              const docRef = await fbDb.collection('submitted_quotations').add(cloudRec);
+              rec._docId = docRef.id;
+            } catch (err) {
+              console.warn('Firestore quote submit warning:', err);
+            }
+          }
           submittedQuotes.unshift(rec);
           saveSubmittedQuotes(submittedQuotes);
-          showToast(`Quotation ${rec.id} submitted! Saved to the Eyvox Admin Panel.`, 'success');
+          showToast(`Quotation ${rec.id} submitted! Saved to Eyvox Global database.`, 'success');
         });
       }
 
@@ -3594,7 +3759,88 @@
       renderAll();
     });
 
-    document.getElementById('footerAdminBtn').addEventListener('click', () => { state.viewMode = 'admin'; renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    const updateAdminAuthUi = (user) => {
+      const badge = document.getElementById('adminUserBadge');
+      const logoutBtn = document.getElementById('adminLogoutBtn');
+      if (user && user.email && user.email.toLowerCase() === ADMIN_EMAIL) {
+        currentAdminUser = user;
+        if (badge) { badge.textContent = user.email; badge.classList.remove('hidden'); }
+        if (logoutBtn) logoutBtn.classList.remove('hidden');
+      } else {
+        currentAdminUser = null;
+        if (badge) badge.classList.add('hidden');
+        if (logoutBtn) logoutBtn.classList.add('hidden');
+      }
+    };
+
+    if (fbAuth) {
+      fbAuth.onAuthStateChanged((user) => {
+        updateAdminAuthUi(user);
+        if (currentAdminUser && state.viewMode === 'admin') {
+          syncQuotesFromFirestore();
+        }
+      });
+    }
+
+    document.getElementById('footerAdminBtn').addEventListener('click', () => {
+      if (currentAdminUser && currentAdminUser.email.toLowerCase() === ADMIN_EMAIL) {
+        state.viewMode = 'admin';
+        renderAll();
+        syncQuotesFromFirestore();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        document.getElementById('adminLoginError').classList.add('hidden');
+        document.getElementById('adminLoginModal').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      }
+    });
+
+    document.getElementById('closeAdminLoginBtn').addEventListener('click', () => {
+      document.getElementById('adminLoginModal').classList.add('hidden');
+    });
+
+    document.getElementById('googleAdminSignInBtn').addEventListener('click', async () => {
+      const errEl = document.getElementById('adminLoginError');
+      errEl.classList.add('hidden');
+      if (!fbAuth) {
+        errEl.textContent = 'Firebase Auth could not initialize. Open this page on https://eyvoxglobal.com/ to sign in.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        const result = await fbAuth.signInWithPopup(provider);
+        const email = (result.user && result.user.email || '').toLowerCase();
+        if (email !== ADMIN_EMAIL) {
+          await fbAuth.signOut();
+          errEl.textContent = `Access denied for ${email}. Only ${ADMIN_EMAIL} is authorized.`;
+          errEl.classList.remove('hidden');
+          return;
+        }
+        updateAdminAuthUi(result.user);
+        document.getElementById('adminLoginModal').classList.add('hidden');
+        state.viewMode = 'admin';
+        renderAll();
+        syncQuotesFromFirestore();
+        showToast('Signed in as Eyvox Global Admin.', 'success');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        errEl.textContent = err.message || 'Google Sign-In failed. Ensure eyvoxglobal.com is in Firebase Authorized Domains.';
+        errEl.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('adminLogoutBtn').addEventListener('click', async () => {
+      if (fbAuth) {
+        try { await fbAuth.signOut(); } catch (e) {}
+      }
+      updateAdminAuthUi(null);
+      state.viewMode = 'builder';
+      renderAll();
+      showToast('Signed out of Admin Panel.', 'info');
+    });
+
     document.getElementById('backToBuilderBtn').addEventListener('click', () => { state.viewMode = 'builder'; renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
     document.querySelectorAll('.admin-tab-btn').forEach(btn => {
@@ -3612,6 +3858,7 @@
     });
 
     renderAll();
+    syncCatalogFromFirestore();
   </script>
 </body>
 </html>
