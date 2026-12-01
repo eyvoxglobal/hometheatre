@@ -208,14 +208,16 @@
 
     <!-- Admin Tabs -->
     <div class="flex flex-wrap gap-2 mt-6 border-b border-cinema-border pb-4" id="adminTabs">
-      <button type="button" data-admin-tab="projectors" class="admin-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">Projectors</button>
-      <button type="button" data-admin-tab="sounds" class="admin-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">Sound Systems</button>
-      <button type="button" data-admin-tab="addons" class="admin-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">Add-Ons</button>
-      <button type="button" data-admin-tab="itemtexts" class="admin-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">ITEM &amp; Specification</button>
-      <button type="button" data-admin-tab="images" class="admin-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">All Product Images</button>
-      <button type="button" data-admin-tab="rates" class="admin-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">Rates &amp; Fixed Pricing</button>
-      <button type="button" data-admin-tab="quotes" class="admin-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">Submitted Quotations <span id="adminQuoteCountBadge" class="ml-1.5 px-2 py-0.5 rounded-full text-xs bg-cinema-gold/20 text-cinema-goldLight">0</span></button>
-      <button type="button" data-admin-tab="config" class="admin-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">Backup / Sync JSON</button>
+      <button type="button" data-admin-tab="acoustics" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">Acoustics</button>
+      <button type="button" data-admin-tab="interior" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">Interior</button>
+      <button type="button" data-admin-tab="seating" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">Seating</button>
+      <button type="button" data-admin-tab="projectors" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">Projector</button>
+      <button type="button" data-admin-tab="sounds" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">Sound</button>
+      <button type="button" data-admin-tab="addons" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">Add-Ons</button>
+      <button type="button" data-admin-tab="images" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">Other Images</button>
+      <button type="button" data-admin-tab="rates" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">Fixed Rates &amp; GST</button>
+      <button type="button" data-admin-tab="quotes" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">Submitted Quotations <span id="adminQuoteCountBadge" class="ml-1.5 px-2 py-0.5 rounded-full text-xs bg-cinema-gold/20 text-cinema-goldLight">0</span></button>
+      <button type="button" data-admin-tab="config" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">Backup / Sync</button>
     </div>
 
     <div id="adminTabContent" class="mt-6"></div>
@@ -482,13 +484,87 @@
           { id: '18x10', label: '18 × 10 Feet', length: 18, width: 10 },
           { id: '20x12', label: '20 × 12 Feet', length: 20, width: 12 }
         ],
+        acoustics: [
+          {
+            id: 'fabric',
+            item: 'Fabric-Finished Acoustic Panels',
+            specification: '12mm hardwood plywood beading, synthetic wool infill & acoustic fabric track system',
+            price: 190,
+            description: 'Acoustic treatment using fabric-finished panels with 12mm hardwood plywood beading, synthetic wool infill, and acoustic fabric on a fabric track system.',
+            image: ASSETS.fabricWall
+          },
+          {
+            id: 'pet',
+            item: 'Acoustic PET Panels',
+            specification: 'Customised PET acoustic wall panel treatment per room conditions',
+            price: 220,
+            description: 'Acoustic PET panel treatment. Panel placement and coverage will be customized according to room conditions, including door locations and wall cut-outs.',
+            image: ASSETS.petWall
+          }
+        ],
+        interior: [
+          {
+            id: 'gypsum',
+            group: 'ceiling',
+            item: 'Gypsum False Ceiling with Acoustic Felt',
+            specification: 'Gypsum false ceiling with acoustic felt treatment',
+            price: 180,
+            description: 'Gypsum false ceiling with acoustic treatment using felt.',
+            image: ASSETS.gypsumCeiling
+          },
+          {
+            id: 'pet',
+            group: 'ceiling',
+            item: 'Acoustic PET Panel Ceiling',
+            specification: 'Acoustic false ceiling using PET panels',
+            price: 220,
+            description: 'Acoustic false ceiling using PET panels.',
+            image: ASSETS.petCeiling
+          },
+          {
+            id: 'normal',
+            group: 'rack',
+            item: 'Normal Media Rack',
+            specification: 'Open ventilated custom plywood AV media rack',
+            price: 8000,
+            description: 'Custom plywood media rack designed to house the AV receiver, modem, Blu-ray player, and other home theatre equipment.',
+            image: ASSETS.rackNormal
+          },
+          {
+            id: 'doors',
+            group: 'rack',
+            item: 'Media Rack with Doors',
+            specification: 'Enclosed luxury custom plywood AV media cabinet with doors',
+            price: 15000,
+            description: 'Custom plywood media cabinet with sleek doors to house AV receiver, amplifier, and home theatre electronics.',
+            image: ASSETS.rackDoors
+          },
+          {
+            id: 'normal',
+            group: 'carpet',
+            item: 'Normal 6mm Carpet',
+            specification: '6mm low-pile acoustic home theatre floor carpet',
+            price: 110,
+            description: 'Acoustic 6mm carpet for the home theatre floor.',
+            image: ASSETS.carpetNormal
+          },
+          {
+            id: 'premium',
+            group: 'carpet',
+            item: 'Premium Carpet (Up to 12mm)',
+            specification: 'Up to 12mm plush acoustic home theatre floor carpet',
+            price: 250,
+            description: 'Thick plush acoustic carpet up to 12mm for luxury cinema comfort and sound absorption.',
+            image: ASSETS.carpetPremium
+          }
+        ],
         seats: [
-          { id: 'pushback', name: 'Push Back Theatre Seat', widthFt: 2, price: 10800, image: ASSETS.seatPushback, desc: 'Ergonomic push-back cinema chair with cupholder armrest' },
-          { id: 'recliner_manual', name: 'Recliner Sofa (Manual)', widthFt: 3, price: 18500, image: ASSETS.seatRecliner, desc: 'Plush manual cinema recliner with full footrest support' },
-          { id: 'recliner_motorised', name: 'Recliner Sofa (Motorised)', widthFt: 3, price: 26000, image: ASSETS.seatRecliner, desc: 'Smooth motorised cinema recliner with electric footrest control' },
-          { id: 'sofa_2', name: '2 Seater Sofa', widthFt: 4, price: 17000, image: ASSETS.seatSofa, desc: 'Compact luxury two-seater cinema lounge sofa' },
-          { id: 'sofa_3', name: '3 Seater Sofa', widthFt: 6, price: 20000, image: ASSETS.seatSofa, desc: 'Spacious three-seater acoustic leatherette theatre sofa' },
-          { id: 'sofa_4', name: '4 Seater Sofa', widthFt: 8, price: 24000, image: ASSETS.seatSofa, desc: 'Wide family four-seater home cinema lounge sofa' }
+          { id: 'pushback', item: 'Push Back Theatre Seat', name: 'Push Back Theatre Seat', widthFt: 2, price: 10800, specification: 'Ergonomic push-back cinema chair with cupholder armrest', description: '', image: ASSETS.seatPushback },
+          { id: 'recliner_manual', item: 'Recliner Sofa (Manual)', name: 'Recliner Sofa (Manual)', widthFt: 3, price: 18500, specification: 'Plush manual cinema recliner with full footrest support', description: '', image: ASSETS.seatRecliner },
+          { id: 'recliner_motorised', item: 'Recliner Sofa (Motorised)', name: 'Recliner Sofa (Motorised)', widthFt: 3, price: 26000, specification: 'Smooth motorised cinema recliner with electric footrest control', description: '', image: ASSETS.seatRecliner },
+          { id: 'sofa_2', item: '2 Seater Sofa', name: '2 Seater Sofa', widthFt: 4, price: 17000, specification: 'Compact luxury two-seater cinema lounge sofa', description: '', image: ASSETS.seatSofa },
+          { id: 'sofa_3', item: '3 Seater Sofa', name: '3 Seater Sofa', widthFt: 6, price: 20000, specification: 'Spacious three-seater acoustic leatherette theatre sofa', description: '', image: ASSETS.seatSofa },
+          { id: 'sofa_4', item: '4 Seater Sofa', name: '4 Seater Sofa', widthFt: 8, price: 24000, specification: 'Wide family four-seater home cinema lounge sofa', description: '', image: ASSETS.seatSofa }
         ],
         screens: [
           { id: '110', sizeInch: 110, label: '110 Inch', minWidthFt: 8, price: 18000, image: ASSETS.projectorScreen, desc: 'Ideal for 8 ft+ wide rooms · Fixed matte-white screen with heavy-duty iron frame' },
@@ -550,37 +626,41 @@
         addons: [
           {
             id: 'addon_bar_counter',
-            name: 'Bar Counter',
+            item: 'Bar Counter',
             specification: 'Custom luxury home theatre bar counter with sleek finish & LED accent',
-            rate: 30000,
+            price: 30000,
+            description: '',
             image: ASSETS.addonBar
           },
           {
             id: 'addon_galaxy_star',
-            name: 'Galaxy Star Light',
+            item: 'Galaxy Star Light',
             specification: 'Fiber-optic starry night galaxy ceiling illumination system',
-            rate: 30000,
+            price: 30000,
+            description: '',
             image: ASSETS.addonStarlight
           },
           {
             id: 'addon_automation',
-            name: 'Automation',
+            item: 'Automation',
             specification: 'Smart lighting, projector & AV scene control automation',
-            rate: 25000,
+            price: 25000,
+            description: '',
             image: ASSETS.addonAutomation
           },
           {
             id: 'addon_teapoy',
-            name: 'Teapoy',
+            item: 'Teapoy',
             specification: 'Custom matte-black cinema lounge teapoy with sleek finish',
-            rate: 12000,
+            price: 12000,
+            description: '',
             image: ASSETS.addonTeapoy
           }
         ]
       };
     }
 
-    const STORAGE_CATALOG_KEY = 'eyvox_ht_catalog_v4';
+    const STORAGE_CATALOG_KEY = 'eyvox_ht_catalog_v5';
     const STORAGE_QUOTES_KEY = 'eyvox_ht_quotes_v1';
 
     function loadCatalog() {
@@ -591,7 +671,10 @@
           const parsed = JSON.parse(raw);
           if (parsed && parsed.rates && Array.isArray(parsed.projectors) && Array.isArray(parsed.soundSystems)) {
             parsed.images = { ...def.images, ...(parsed.images || {}) };
-              parsed.itemTexts = { ...def.itemTexts, ...(parsed.itemTexts || {}) };
+            parsed.itemTexts = { ...def.itemTexts, ...(parsed.itemTexts || {}) };
+            if (!Array.isArray(parsed.acoustics)) parsed.acoustics = def.acoustics;
+            if (!Array.isArray(parsed.interior)) parsed.interior = def.interior;
+            if (!Array.isArray(parsed.addons)) parsed.addons = def.addons;
             return parsed;
           }
         }
@@ -626,6 +709,8 @@
             if (!Array.isArray(remote.screens)) remote.screens = def.screens;
             if (!Array.isArray(remote.roomPresets)) remote.roomPresets = def.roomPresets;
             if (!Array.isArray(remote.addons)) remote.addons = def.addons;
+            if (!Array.isArray(remote.acoustics)) remote.acoustics = def.acoustics;
+            if (!Array.isArray(remote.interior)) remote.interior = def.interior;
             catalog = remote;
             try { localStorage.setItem(STORAGE_CATALOG_KEY, JSON.stringify(catalog)); } catch (e) {}
             if (state.projectorId && state.projectorId !== 'none' && !catalog.projectors.some(p => p.id === state.projectorId)) {
@@ -731,13 +816,9 @@
       return {
         currentStep: 1,
         viewMode: 'builder', // 'builder' | 'admin'
-        adminTab: 'projectors',
-        editingProjectorId: null,
-        editingSoundId: null,
-        editingAddonId: null,
-        pendingProjImage: null,
-        pendingSoundImage: null,
-        pendingAddonImage: null,
+        adminTab: 'acoustics',
+        editingCatId: null,
+        pendingCatImage: null,
 
         // Step 1: Room Details (Default: Yes, existing room — 0 items in summary at start)
         hasRoom: 'yes', // 'yes' | 'no'
@@ -922,9 +1003,10 @@
         const qty = Math.max(0, Math.floor(Number(state.seatQuantities[seat.id]) || 0));
         if (qty > 0) {
           totalCost += qty * seat.price;
-          summaryParts.push(`${qty} × ${seat.name}`);
+          const sName = seat.item || seat.name || 'Seat';
+          summaryParts.push(`${qty} × ${sName}`);
           for (let i = 0; i < qty; i++) {
-            units.push({ id: seat.id, name: seat.name, widthFt: seat.widthFt, price: seat.price });
+            units.push({ id: seat.id, name: sName, widthFt: seat.widthFt, price: seat.price });
           }
         }
       });
@@ -1007,94 +1089,89 @@
         }
       }
 
-      // 2. Acoustic Wall Treatment
-      if (state.wallAcoustic === 'fabric' || state.wallAcoustic === 'pet') {
-        const isFabricWall = state.wallAcoustic === 'fabric';
-        const wallRate = isFabricWall ? r.wallFabricPerSqFt : r.wallPetPerSqFt;
-        const tWall = isFabricWall
-          ? getT('wall_fabric', 'Wall Acoustic Treatment', 'Fabric-Finished Acoustic Panels (12mm ply, wool infill)')
-          : getT('wall_pet', 'Wall Acoustic Treatment', 'Acoustic PET Panels (customised room coverage)');
-        items.push({
-          key: 'wall_acoustic',
-          name: tWall.name,
-          image: isFabricWall ? (imgs.fabricWall || ASSETS.fabricWall) : (imgs.petWall || ASSETS.petWall),
-          spec: tWall.spec,
-          qtyLabel: `${formatNum(dims.wallArea)} Sq. Ft.`,
-          unitPrice: wallRate,
-          unitLabel: `${formatINR(wallRate)} / Sq. Ft.`,
-          total: Math.round(dims.wallArea * wallRate)
-        });
+      // 2. Acoustic Wall Treatment (Dynamic from catalog.acoustics)
+      if (state.wallAcoustic && state.wallAcoustic !== 'none') {
+        const wallObj = (catalog.acoustics || []).find(a => a.id === state.wallAcoustic);
+        if (wallObj) {
+          const wallRate = Math.max(0, Number(wallObj.price) || 0);
+          items.push({
+            key: 'wall_acoustic',
+            name: wallObj.item,
+            image: wallObj.image || ASSETS.fabricWall,
+            spec: wallObj.specification || wallObj.description || '',
+            qtyLabel: `${formatNum(dims.wallArea)} Sq. Ft.`,
+            unitPrice: wallRate,
+            unitLabel: `${formatINR(wallRate)} / Sq. Ft.`,
+            total: Math.round(dims.wallArea * wallRate)
+          });
+        }
       }
 
-      // 3. Acoustic Ceiling
-      if (state.ceilingType === 'gypsum' || state.ceilingType === 'pet') {
-        const isGypsum = state.ceilingType === 'gypsum';
-        const ceilRate = isGypsum ? r.ceilingGypsumPerSqFt : r.ceilingPetPerSqFt;
-        const tCeil = isGypsum
-          ? getT('ceiling_gypsum', 'Acoustic Ceiling', 'Gypsum False Ceiling with Acoustic Felt')
-          : getT('ceiling_pet', 'Acoustic Ceiling', 'Acoustic PET Panel Ceiling');
-        items.push({
-          key: 'ceiling',
-          name: tCeil.name,
-          image: isGypsum ? (imgs.gypsumCeiling || ASSETS.gypsumCeiling) : (imgs.petCeiling || ASSETS.petCeiling),
-          spec: tCeil.spec,
-          qtyLabel: `${formatNum(dims.floorArea)} Sq. Ft.`,
-          unitPrice: ceilRate,
-          unitLabel: `${formatINR(ceilRate)} / Sq. Ft.`,
-          total: Math.round(dims.floorArea * ceilRate)
-        });
+      // 3. Acoustic Ceiling (Dynamic from catalog.interior group==='ceiling')
+      if (state.ceilingType && state.ceilingType !== 'none') {
+        const ceilObj = (catalog.interior || []).find(i => i.group === 'ceiling' && i.id === state.ceilingType);
+        if (ceilObj) {
+          const ceilRate = Math.max(0, Number(ceilObj.price) || 0);
+          items.push({
+            key: 'ceiling',
+            name: ceilObj.item,
+            image: ceilObj.image || ASSETS.gypsumCeiling,
+            spec: ceilObj.specification || ceilObj.description || '',
+            qtyLabel: `${formatNum(dims.floorArea)} Sq. Ft.`,
+            unitPrice: ceilRate,
+            unitLabel: `${formatINR(ceilRate)} / Sq. Ft.`,
+            total: Math.round(dims.floorArea * ceilRate)
+          });
+        }
       }
 
-      // 4. Media Rack
-      if (state.mediaRack === 'normal' || state.mediaRack === 'doors') {
-        const isNormalRack = state.mediaRack === 'normal';
-        const rackPrice = isNormalRack ? r.mediaRackNormal : r.mediaRackDoors;
-        const tRack = isNormalRack
-          ? getT('rack_normal', 'Media Rack', 'Normal Media Rack (Custom Plywood)')
-          : getT('rack_doors', 'Media Rack', 'Media Rack with Doors (Custom Plywood)');
-        items.push({
-          key: 'media_rack',
-          name: tRack.name,
-          image: isNormalRack ? (imgs.rackNormal || ASSETS.rackNormal) : (imgs.rackDoors || ASSETS.rackDoors),
-          spec: tRack.spec,
-          qtyLabel: '1 Pc',
-          unitPrice: rackPrice,
-          unitLabel: `${formatINR(rackPrice)} / Pcs`,
-          total: Math.round(rackPrice)
-        });
+      // 4. Media Rack (Dynamic from catalog.interior group==='rack')
+      if (state.mediaRack && state.mediaRack !== 'none') {
+        const rackObj = (catalog.interior || []).find(i => i.group === 'rack' && i.id === state.mediaRack);
+        if (rackObj) {
+          const rackPrice = Math.max(0, Math.round(Number(rackObj.price) || 0));
+          items.push({
+            key: 'media_rack',
+            name: rackObj.item,
+            image: rackObj.image || ASSETS.rackNormal,
+            spec: rackObj.specification || rackObj.description || '',
+            qtyLabel: '1 Pc',
+            unitPrice: rackPrice,
+            unitLabel: `${formatINR(rackPrice)} / Pcs`,
+            total: rackPrice
+          });
+        }
       }
 
-      // 5. Acoustic Carpet
-      if (state.carpetType === 'normal' || state.carpetType === 'premium') {
-        const isNormalCarpet = state.carpetType === 'normal';
-        const carpetRate = isNormalCarpet ? r.carpetNormalPerSqFt : r.carpetPremiumPerSqFt;
-        const tCarp = isNormalCarpet
-          ? getT('carpet_normal', 'Home Theatre Carpet', 'Normal 6mm Acoustic Carpet')
-          : getT('carpet_premium', 'Home Theatre Carpet', 'Premium Acoustic Carpet (Up to 12mm)');
-        items.push({
-          key: 'carpet',
-          name: tCarp.name,
-          image: isNormalCarpet ? (imgs.carpetNormal || ASSETS.carpetNormal) : (imgs.carpetPremium || ASSETS.carpetPremium),
-          spec: tCarp.spec,
-          qtyLabel: `${formatNum(dims.floorArea)} Sq. Ft.`,
-          unitPrice: carpetRate,
-          unitLabel: `${formatINR(carpetRate)} / Sq. Ft.`,
-          total: Math.round(dims.floorArea * carpetRate)
-        });
+      // 5. Acoustic Carpet (Dynamic from catalog.interior group==='carpet')
+      if (state.carpetType && state.carpetType !== 'none') {
+        const carpObj = (catalog.interior || []).find(i => i.group === 'carpet' && i.id === state.carpetType);
+        if (carpObj) {
+          const carpetRate = Math.max(0, Number(carpObj.price) || 0);
+          items.push({
+            key: 'carpet',
+            name: carpObj.item,
+            image: carpObj.image || ASSETS.carpetNormal,
+            spec: carpObj.specification || carpObj.description || '',
+            qtyLabel: `${formatNum(dims.floorArea)} Sq. Ft.`,
+            unitPrice: carpetRate,
+            unitLabel: `${formatINR(carpetRate)} / Sq. Ft.`,
+            total: Math.round(dims.floorArea * carpetRate)
+          });
+        }
       }
 
-      // 6. Seating — Separate line item & image for each selected seat category
+      // 6. Seating — Separate line item & image for each selected seat category (Exact Item & Specification)
       const seating = computeSeatingLayout();
       if (!state.seatingNotRequired && seating.totalUnits > 0) {
-        const rowSuffix = seating.rows.length > 1 ? ` · ${seating.rows.length}-Row Layout` : ' · 1-Row Layout';
         catalog.seats.forEach(seat => {
           const qty = Math.max(0, Math.floor(Number(state.seatQuantities[seat.id]) || 0));
           if (qty > 0) {
             items.push({
               key: 'seat_' + seat.id,
-              name: seat.name,
+              name: seat.item || seat.name,
               image: seat.image || ASSETS.seatPushback,
-              spec: `${seat.desc || 'Home Theatre Seating'} · Width: ${seat.widthFt} Ft${rowSuffix}`,
+              spec: seat.specification || seat.desc || `Width: ${seat.widthFt} Ft`,
               qtyLabel: `${qty} ${qty === 1 ? 'Pc' : 'Pcs'}`,
               unitPrice: seat.price,
               unitLabel: `${formatINR(seat.price)} / Pcs`,
@@ -1253,16 +1330,16 @@
         });
       }
 
-      // 13. Add-Ons (Selected optional add-on items)
+      // 13. Add-Ons (Dynamic from catalog.addons — Exact Item & Specification)
       if (!state.addonsNotRequired && Array.isArray(state.selectedAddons) && state.selectedAddons.length > 0) {
         (catalog.addons || []).forEach(addon => {
           if (state.selectedAddons.includes(addon.id)) {
-            const rateVal = Math.max(0, Math.round(Number(addon.rate) || 0));
+            const rateVal = Math.max(0, Math.round(Number(addon.price != null ? addon.price : addon.rate) || 0));
             items.push({
               key: 'addon_' + addon.id,
-              name: addon.name,
+              name: addon.item || addon.name,
               image: addon.image || ASSETS.addonBar,
-              spec: addon.specification || 'Home Theatre Add-On',
+              spec: addon.specification || addon.description || 'Home Theatre Add-On',
               qtyLabel: '1 Pc',
               unitPrice: rateVal,
               unitLabel: `${formatINR(rateVal)} / Pcs`,
@@ -1536,10 +1613,7 @@
 
     function renderStep2(calc) {
       const dims = calc.dims;
-      const r = catalog.rates;
-      const imgs = catalog.images;
-      const fabricTotal = Math.round(dims.wallArea * r.wallFabricPerSqFt);
-      const petTotal = Math.round(dims.wallArea * r.wallPetPerSqFt);
+      const acoustics = catalog.acoustics || [];
 
       return `
         <div id="sec_wall_acoustic" class="rounded-2xl border border-cinema-border bg-cinema-surface p-5 sm:p-7 space-y-6 transition-all">
@@ -1565,57 +1639,38 @@
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <!-- Option A -->
-            <button type="button" data-action="set-wall" data-val="fabric"
-              class="card-selectable text-left rounded-2xl border border-cinema-border bg-cinema-card overflow-hidden flex flex-col ${state.wallAcoustic === 'fabric' ? 'card-selected' : ''}">
-              <div class="relative aspect-[4/3] w-full overflow-hidden bg-cinema-bg">
-                <img src="${imgs.fabricWall || ASSETS.fabricWall}" alt="Fabric-Finished Acoustic Panels" class="w-full h-full object-cover" />
-                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/75 border border-cinema-gold/40 text-[11px] font-semibold text-cinema-goldLight">Option A</span>
-                ${state.wallAcoustic === 'fabric' ? '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full gold-gradient text-black text-[11px] font-bold">Selected</span>' : ''}
-              </div>
-              <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
-                <div>
-                  <h3 class="text-base font-bold text-white">Fabric-Finished Acoustic Panels</h3>
-                  <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">Acoustic treatment using fabric-finished panels with 12mm hardwood plywood beading, synthetic wool infill, and acoustic fabric on a fabric track system.</p>
-                </div>
-                <div class="pt-3 border-t border-cinema-border/70 flex items-end justify-between">
-                  <div>
-                    <div class="text-[11px] text-zinc-400">Rate</div>
-                    <div class="text-sm font-semibold text-zinc-200">${formatINR(r.wallFabricPerSqFt)} / Sq. Ft.</div>
+            ${acoustics.map((item, idx) => {
+              const selected = state.wallAcoustic === item.id;
+              const rate = Math.max(0, Number(item.price) || 0);
+              const total = Math.round(dims.wallArea * rate);
+              return `
+                <button type="button" data-action="set-wall" data-val="${item.id}"
+                  class="card-selectable text-left rounded-2xl border border-cinema-border bg-cinema-card overflow-hidden flex flex-col ${selected ? 'card-selected' : ''}">
+                  <div class="relative aspect-[4/3] w-full overflow-hidden bg-cinema-bg">
+                    <img src="${item.image || ASSETS.fabricWall}" alt="${escapeHtml(item.item)}" class="w-full h-full object-cover" />
+                    <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/75 border border-cinema-gold/40 text-[11px] font-semibold text-cinema-goldLight">Option ${String.fromCharCode(65 + idx)}</span>
+                    ${selected ? '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full gold-gradient text-black text-[11px] font-bold">Selected</span>' : ''}
                   </div>
-                  <div class="text-right">
-                    <div class="text-[11px] text-zinc-400">${formatNum(dims.wallArea)} Sq. Ft. Total</div>
-                    <div class="text-lg font-extrabold text-cinema-goldLight">${formatINR(fabricTotal)}</div>
+                  <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                    <div>
+                      <h3 class="text-base font-bold text-white">${escapeHtml(item.item)}</h3>
+                      <div class="text-xs text-cinema-goldLight/90 font-medium mt-1">${escapeHtml(item.specification || '')}</div>
+                      ${item.description ? `<p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">${escapeHtml(item.description)}</p>` : ''}
+                    </div>
+                    <div class="pt-3 border-t border-cinema-border/70 flex items-end justify-between">
+                      <div>
+                        <div class="text-[11px] text-zinc-400">Rate</div>
+                        <div class="text-sm font-semibold text-zinc-200">${formatINR(rate)} / Sq. Ft.</div>
+                      </div>
+                      <div class="text-right">
+                        <div class="text-[11px] text-zinc-400">${formatNum(dims.wallArea)} Sq. Ft. Total</div>
+                        <div class="text-lg font-extrabold text-cinema-goldLight">${formatINR(total)}</div>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
-            </button>
-
-            <!-- Option B -->
-            <button type="button" data-action="set-wall" data-val="pet"
-              class="card-selectable text-left rounded-2xl border border-cinema-border bg-cinema-card overflow-hidden flex flex-col ${state.wallAcoustic === 'pet' ? 'card-selected' : ''}">
-              <div class="relative aspect-[4/3] w-full overflow-hidden bg-cinema-bg">
-                <img src="${imgs.petWall || ASSETS.petWall}" alt="Acoustic PET Panels" class="w-full h-full object-cover" />
-                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/75 border border-cinema-gold/40 text-[11px] font-semibold text-cinema-goldLight">Option B</span>
-                ${state.wallAcoustic === 'pet' ? '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full gold-gradient text-black text-[11px] font-bold">Selected</span>' : ''}
-              </div>
-              <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
-                <div>
-                  <h3 class="text-base font-bold text-white">Acoustic PET Panels</h3>
-                  <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">Acoustic PET panel treatment. Panel placement and coverage will be customized according to room conditions, including door locations and wall cut-outs.</p>
-                </div>
-                <div class="pt-3 border-t border-cinema-border/70 flex items-end justify-between">
-                  <div>
-                    <div class="text-[11px] text-zinc-400">Rate</div>
-                    <div class="text-sm font-semibold text-zinc-200">${formatINR(r.wallPetPerSqFt)} / Sq. Ft.</div>
-                  </div>
-                  <div class="text-right">
-                    <div class="text-[11px] text-zinc-400">${formatNum(dims.wallArea)} Sq. Ft. Total</div>
-                    <div class="text-lg font-extrabold text-cinema-goldLight">${formatINR(petTotal)}</div>
-                  </div>
-                </div>
-              </div>
-            </button>
+                </button>
+              `;
+            }).join('')}
           </div>
         </div>
       `;
@@ -1623,8 +1678,10 @@
 
     function renderStep3(calc) {
       const dims = calc.dims;
-      const r = catalog.rates;
-      const imgs = catalog.images;
+      const interior = catalog.interior || [];
+      const ceilings = interior.filter(i => i.group === 'ceiling');
+      const racks = interior.filter(i => i.group === 'rack');
+      const carpets = interior.filter(i => i.group === 'carpet');
 
       return `
         <div class="space-y-6">
@@ -1642,41 +1699,30 @@
               </button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <button type="button" data-action="set-ceiling" data-val="gypsum"
-                class="card-selectable text-left rounded-2xl border border-cinema-border bg-cinema-card overflow-hidden flex flex-col ${state.ceilingType === 'gypsum' ? 'card-selected' : ''}">
-                <div class="relative aspect-[4/3] overflow-hidden">
-                  <img src="${imgs.gypsumCeiling || ASSETS.gypsumCeiling}" alt="Gypsum False Ceiling with Acoustic Felt" class="w-full h-full object-cover" />
-                  ${state.ceilingType === 'gypsum' ? '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full gold-gradient text-black text-[11px] font-bold">Selected</span>' : ''}
-                </div>
-                <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
-                  <div>
-                    <h3 class="text-sm font-bold text-white">Gypsum False Ceiling with Acoustic Felt</h3>
-                    <p class="text-xs text-zinc-400 mt-1">Gypsum false ceiling with acoustic treatment using felt.</p>
-                  </div>
-                  <div class="flex items-end justify-between pt-2 border-t border-cinema-border/70">
-                    <span class="text-xs text-zinc-400">${formatINR(r.ceilingGypsumPerSqFt)} / Sq. Ft.</span>
-                    <span class="text-base font-extrabold text-cinema-goldLight">${formatINR(dims.floorArea * r.ceilingGypsumPerSqFt)}</span>
-                  </div>
-                </div>
-              </button>
-
-              <button type="button" data-action="set-ceiling" data-val="pet"
-                class="card-selectable text-left rounded-2xl border border-cinema-border bg-cinema-card overflow-hidden flex flex-col ${state.ceilingType === 'pet' ? 'card-selected' : ''}">
-                <div class="relative aspect-[4/3] overflow-hidden">
-                  <img src="${imgs.petCeiling || ASSETS.petCeiling}" alt="Acoustic PET Panel Ceiling" class="w-full h-full object-cover" />
-                  ${state.ceilingType === 'pet' ? '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full gold-gradient text-black text-[11px] font-bold">Selected</span>' : ''}
-                </div>
-                <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
-                  <div>
-                    <h3 class="text-sm font-bold text-white">Acoustic PET Panel Ceiling</h3>
-                    <p class="text-xs text-zinc-400 mt-1">Acoustic false ceiling using PET panels.</p>
-                  </div>
-                  <div class="flex items-end justify-between pt-2 border-t border-cinema-border/70">
-                    <span class="text-xs text-zinc-400">${formatINR(r.ceilingPetPerSqFt)} / Sq. Ft.</span>
-                    <span class="text-base font-extrabold text-cinema-goldLight">${formatINR(dims.floorArea * r.ceilingPetPerSqFt)}</span>
-                  </div>
-                </div>
-              </button>
+              ${ceilings.map(c => {
+                const selected = state.ceilingType === c.id;
+                const rate = Math.max(0, Number(c.price) || 0);
+                return `
+                  <button type="button" data-action="set-ceiling" data-val="${c.id}"
+                    class="card-selectable text-left rounded-2xl border border-cinema-border bg-cinema-card overflow-hidden flex flex-col ${selected ? 'card-selected' : ''}">
+                    <div class="relative aspect-[4/3] overflow-hidden">
+                      <img src="${c.image || ASSETS.gypsumCeiling}" alt="${escapeHtml(c.item)}" class="w-full h-full object-cover" />
+                      ${selected ? '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full gold-gradient text-black text-[11px] font-bold">Selected</span>' : ''}
+                    </div>
+                    <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+                      <div>
+                        <h3 class="text-sm font-bold text-white">${escapeHtml(c.item)}</h3>
+                        <p class="text-xs text-cinema-goldLight/90 font-medium mt-1">${escapeHtml(c.specification || '')}</p>
+                        ${c.description ? `<p class="text-[11px] text-zinc-400 mt-1">${escapeHtml(c.description)}</p>` : ''}
+                      </div>
+                      <div class="flex items-end justify-between pt-2 border-t border-cinema-border/70">
+                        <span class="text-xs text-zinc-400">${formatINR(rate)} / Sq. Ft.</span>
+                        <span class="text-base font-extrabold text-cinema-goldLight">${formatINR(dims.floorArea * rate)}</span>
+                      </div>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
             </div>
           </div>
 
@@ -1693,35 +1739,30 @@
               </button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <button type="button" data-action="set-rack" data-val="normal"
-                class="card-selectable text-left rounded-2xl border border-cinema-border bg-cinema-card overflow-hidden flex flex-col ${state.mediaRack === 'normal' ? 'card-selected' : ''}">
-                <div class="relative aspect-[4/3] overflow-hidden">
-                  <img src="${imgs.rackNormal || ASSETS.rackNormal}" alt="Normal Media Rack" class="w-full h-full object-cover" />
-                  ${state.mediaRack === 'normal' ? '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full gold-gradient text-black text-[11px] font-bold">Selected</span>' : ''}
-                </div>
-                <div class="p-4 flex items-center justify-between">
-                  <div>
-                    <h3 class="text-sm font-bold text-white">Normal Media Rack</h3>
-                    <p class="text-xs text-zinc-400 mt-0.5">Open ventilated plywood AV rack</p>
-                  </div>
-                  <span class="text-base font-extrabold text-cinema-goldLight">${formatINR(r.mediaRackNormal)}</span>
-                </div>
-              </button>
-
-              <button type="button" data-action="set-rack" data-val="doors"
-                class="card-selectable text-left rounded-2xl border border-cinema-border bg-cinema-card overflow-hidden flex flex-col ${state.mediaRack === 'doors' ? 'card-selected' : ''}">
-                <div class="relative aspect-[4/3] overflow-hidden">
-                  <img src="${imgs.rackDoors || ASSETS.rackDoors}" alt="Media Rack with Doors" class="w-full h-full object-cover" />
-                  ${state.mediaRack === 'doors' ? '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full gold-gradient text-black text-[11px] font-bold">Selected</span>' : ''}
-                </div>
-                <div class="p-4 flex items-center justify-between">
-                  <div>
-                    <h3 class="text-sm font-bold text-white">Media Rack with Doors</h3>
-                    <p class="text-xs text-zinc-400 mt-0.5">Enclosed luxury plywood AV cabinet</p>
-                  </div>
-                  <span class="text-base font-extrabold text-cinema-goldLight">${formatINR(r.mediaRackDoors)}</span>
-                </div>
-              </button>
+              ${racks.map(rk => {
+                const selected = state.mediaRack === rk.id;
+                const price = Math.max(0, Math.round(Number(rk.price) || 0));
+                return `
+                  <button type="button" data-action="set-rack" data-val="${rk.id}"
+                    class="card-selectable text-left rounded-2xl border border-cinema-border bg-cinema-card overflow-hidden flex flex-col ${selected ? 'card-selected' : ''}">
+                    <div class="relative aspect-[4/3] overflow-hidden">
+                      <img src="${rk.image || ASSETS.rackNormal}" alt="${escapeHtml(rk.item)}" class="w-full h-full object-cover" />
+                      ${selected ? '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full gold-gradient text-black text-[11px] font-bold">Selected</span>' : ''}
+                    </div>
+                    <div class="p-4 flex-1 flex flex-col justify-between space-y-2.5">
+                      <div>
+                        <h3 class="text-sm font-bold text-white">${escapeHtml(rk.item)}</h3>
+                        <p class="text-xs text-cinema-goldLight/90 font-medium mt-0.5">${escapeHtml(rk.specification || '')}</p>
+                        ${rk.description ? `<p class="text-[11px] text-zinc-400 mt-1">${escapeHtml(rk.description)}</p>` : ''}
+                      </div>
+                      <div class="pt-2 border-t border-cinema-border/70 flex items-center justify-between">
+                        <span class="text-xs text-zinc-400">Unit Price</span>
+                        <span class="text-base font-extrabold text-cinema-goldLight">${formatINR(price)}</span>
+                      </div>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
             </div>
           </div>
 
@@ -1738,35 +1779,30 @@
               </button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <button type="button" data-action="set-carpet" data-val="normal"
-                class="card-selectable text-left rounded-2xl border border-cinema-border bg-cinema-card overflow-hidden flex flex-col ${state.carpetType === 'normal' ? 'card-selected' : ''}">
-                <div class="relative aspect-[4/3] overflow-hidden">
-                  <img src="${imgs.carpetNormal || ASSETS.carpetNormal}" alt="Normal 6mm Carpet" class="w-full h-full object-cover" />
-                  ${state.carpetType === 'normal' ? '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full gold-gradient text-black text-[11px] font-bold">Selected</span>' : ''}
-                </div>
-                <div class="p-4 flex items-end justify-between">
-                  <div>
-                    <h3 class="text-sm font-bold text-white">Normal 6mm Carpet</h3>
-                    <p class="text-xs text-zinc-400 mt-0.5">${formatINR(r.carpetNormalPerSqFt)} / Sq. Ft.</p>
-                  </div>
-                  <span class="text-base font-extrabold text-cinema-goldLight">${formatINR(dims.floorArea * r.carpetNormalPerSqFt)}</span>
-                </div>
-              </button>
-
-              <button type="button" data-action="set-carpet" data-val="premium"
-                class="card-selectable text-left rounded-2xl border border-cinema-border bg-cinema-card overflow-hidden flex flex-col ${state.carpetType === 'premium' ? 'card-selected' : ''}">
-                <div class="relative aspect-[4/3] overflow-hidden">
-                  <img src="${imgs.carpetPremium || ASSETS.carpetPremium}" alt="Premium Carpet (Up to 12mm)" class="w-full h-full object-cover" />
-                  ${state.carpetType === 'premium' ? '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full gold-gradient text-black text-[11px] font-bold">Selected</span>' : ''}
-                </div>
-                <div class="p-4 flex items-end justify-between">
-                  <div>
-                    <h3 class="text-sm font-bold text-white">Premium Carpet (Up to 12mm)</h3>
-                    <p class="text-xs text-zinc-400 mt-0.5">${formatINR(r.carpetPremiumPerSqFt)} / Sq. Ft.</p>
-                  </div>
-                  <span class="text-base font-extrabold text-cinema-goldLight">${formatINR(dims.floorArea * r.carpetPremiumPerSqFt)}</span>
-                </div>
-              </button>
+              ${carpets.map(cp => {
+                const selected = state.carpetType === cp.id;
+                const rate = Math.max(0, Number(cp.price) || 0);
+                return `
+                  <button type="button" data-action="set-carpet" data-val="${cp.id}"
+                    class="card-selectable text-left rounded-2xl border border-cinema-border bg-cinema-card overflow-hidden flex flex-col ${selected ? 'card-selected' : ''}">
+                    <div class="relative aspect-[4/3] overflow-hidden">
+                      <img src="${cp.image || ASSETS.carpetNormal}" alt="${escapeHtml(cp.item)}" class="w-full h-full object-cover" />
+                      ${selected ? '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full gold-gradient text-black text-[11px] font-bold">Selected</span>' : ''}
+                    </div>
+                    <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+                      <div>
+                        <h3 class="text-sm font-bold text-white">${escapeHtml(cp.item)}</h3>
+                        <p class="text-xs text-cinema-goldLight/90 font-medium mt-0.5">${escapeHtml(cp.specification || '')}</p>
+                        ${cp.description ? `<p class="text-[11px] text-zinc-400 mt-1">${escapeHtml(cp.description)}</p>` : ''}
+                      </div>
+                      <div class="flex items-end justify-between pt-2 border-t border-cinema-border/70">
+                        <span class="text-xs text-zinc-400">${formatINR(rate)} / Sq. Ft.</span>
+                        <span class="text-base font-extrabold text-cinema-goldLight">${formatINR(dims.floorArea * rate)}</span>
+                      </div>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
             </div>
           </div>
         </div>
@@ -1824,8 +1860,9 @@
                     </div>
                     <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
                       <div>
-                        <h3 class="text-sm font-bold text-white">${escapeHtml(seat.name)}</h3>
-                        <p class="text-[11px] text-zinc-400 mt-0.5">${escapeHtml(seat.desc)}</p>
+                        <h3 class="text-sm font-bold text-white">${escapeHtml(seat.item || seat.name)}</h3>
+                        <p class="text-[11px] text-cinema-goldLight/90 font-medium mt-0.5">${escapeHtml(seat.specification || seat.desc || '')}</p>
+                        ${seat.description ? `<p class="text-[11px] text-zinc-400 mt-1">${escapeHtml(seat.description)}</p>` : ''}
                         ${tooWide ? `<p class="text-[11px] text-red-400 mt-1">Exceeds ${formatNum(dims.width)} ft room width</p>` : ''}
                       </div>
                       <div class="pt-2 border-t border-cinema-border/70 flex items-center justify-between">
@@ -2182,16 +2219,17 @@
                   <button type="button" data-action="toggle-addon" data-id="${addon.id}"
                     class="card-selectable text-left rounded-2xl border border-cinema-border bg-cinema-card overflow-hidden flex flex-col ${selected ? 'card-selected' : ''}">
                     <div class="relative aspect-[4/3] w-full overflow-hidden bg-cinema-bg">
-                      <img src="${addon.image || ASSETS.addonBar}" alt="${escapeHtml(addon.name)}" class="w-full h-full object-cover" />
+                      <img src="${addon.image || ASSETS.addonBar}" alt="${escapeHtml(addon.item || addon.name)}" class="w-full h-full object-cover" />
                       ${selected ? '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full gold-gradient text-black text-[11px] font-bold">Selected</span>' : ''}
                     </div>
                     <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
                       <div>
-                        <h3 class="text-base font-bold text-white">${escapeHtml(addon.name)}</h3>
-                        <p class="text-xs text-zinc-400 mt-1 leading-relaxed">${escapeHtml(addon.specification || '')}</p>
+                        <h3 class="text-base font-bold text-white">${escapeHtml(addon.item || addon.name)}</h3>
+                        <p class="text-xs text-cinema-goldLight/90 font-medium mt-1 leading-relaxed">${escapeHtml(addon.specification || '')}</p>
+                        ${addon.description ? `<p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">${escapeHtml(addon.description)}</p>` : ''}
                       </div>
                       <div class="pt-3 border-t border-cinema-border/70 flex items-center justify-between">
-                        <span class="text-base font-extrabold text-cinema-goldLight">${formatINR(addon.rate)}</span>
+                        <span class="text-base font-extrabold text-cinema-goldLight">${formatINR(addon.price != null ? addon.price : addon.rate)}</span>
                         <span class="text-xs font-semibold ${selected ? 'text-cinema-gold' : 'text-zinc-400'}">${selected ? 'Selected' : 'Select'}</span>
                       </div>
                     </div>
@@ -2757,14 +2795,6 @@
     function getAllImageItems() {
       const imgs = catalog.images;
       const list = [
-        { target: 'images', key: 'fabricWall', label: 'Wall: Fabric-Finished Acoustic Panels', src: imgs.fabricWall || ASSETS.fabricWall, def: ASSETS.fabricWall },
-        { target: 'images', key: 'petWall', label: 'Wall: Acoustic PET Panels', src: imgs.petWall || ASSETS.petWall, def: ASSETS.petWall },
-        { target: 'images', key: 'gypsumCeiling', label: 'Ceiling: Gypsum False Ceiling with Felt', src: imgs.gypsumCeiling || ASSETS.gypsumCeiling, def: ASSETS.gypsumCeiling },
-        { target: 'images', key: 'petCeiling', label: 'Ceiling: Acoustic PET Panel Ceiling', src: imgs.petCeiling || ASSETS.petCeiling, def: ASSETS.petCeiling },
-        { target: 'images', key: 'rackNormal', label: 'Media Rack: Normal Media Rack', src: imgs.rackNormal || ASSETS.rackNormal, def: ASSETS.rackNormal },
-        { target: 'images', key: 'rackDoors', label: 'Media Rack: Media Rack with Doors', src: imgs.rackDoors || ASSETS.rackDoors, def: ASSETS.rackDoors },
-        { target: 'images', key: 'carpetNormal', label: 'Carpet: Normal 6mm Carpet', src: imgs.carpetNormal || ASSETS.carpetNormal, def: ASSETS.carpetNormal },
-        { target: 'images', key: 'carpetPremium', label: 'Carpet: Premium Carpet (Up to 12mm)', src: imgs.carpetPremium || ASSETS.carpetPremium, def: ASSETS.carpetPremium },
         { target: 'images', key: 'raisedPlatform', label: 'Raised Seating Platform', src: imgs.raisedPlatform || ASSETS.raisedPlatform, def: ASSETS.raisedPlatform },
         { target: 'images', key: 'fireTvHd', label: 'Streaming: Amazon Fire TV Stick Full HD', src: imgs.fireTvHd || ASSETS.firetvStick, def: ASSETS.firetvStick },
         { target: 'images', key: 'fireTv4k', label: 'Streaming: Amazon Fire TV Stick 4K', src: imgs.fireTv4k || ASSETS.firetvStick, def: ASSETS.firetvStick },
@@ -2775,9 +2805,6 @@
         { target: 'images', key: 'electricalLighting', label: 'Works: Electrical & Lighting Works', src: imgs.electricalLighting || '', def: '' },
         { target: 'images', key: 'transportInstallation', label: 'Works: Transportation, Installation & Calibration', src: imgs.transportInstallation || '', def: '' }
       ];
-      catalog.seats.forEach(s => {
-        list.push({ target: 'seat', key: s.id, label: `Seat: ${s.name}`, src: s.image || ASSETS.seatPushback, def: ASSETS.seatPushback });
-      });
       catalog.screens.forEach(scr => {
         list.push({ target: 'screen', key: scr.id, label: `Screen: ${scr.label} Fixed Screen`, src: scr.image || ASSETS.projectorScreen, def: ASSETS.projectorScreen });
       });
@@ -2793,271 +2820,165 @@
 
       const container = document.getElementById('adminTabContent');
 
-      if (state.adminTab === 'projectors') {
-        const editing = catalog.projectors.find(p => p.id === state.editingProjectorId);
-        const previewImg = state.pendingProjImage || (editing && editing.image) || ASSETS.projector4k;
-        const editItemVal = editing ? (editing.item || `${editing.brand || ''} ${editing.model || ''}`.trim()) : '';
-        const editSpecVal = editing ? (editing.specification || `${editing.resolution || ''} · ${editing.brightness || ''}`.trim()) : '';
-        container.innerHTML = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-5 rounded-2xl border border-cinema-border bg-cinema-surface p-5 space-y-4">
-              <h3 class="text-base font-bold text-white">${editing ? 'Edit Projector' : 'Add New Projector'}</h3>
-              <div class="space-y-3 text-xs">
-                <div class="flex items-center gap-3">
-                  <img id="admProjPreview" src="${previewImg}" alt="Projector preview" class="w-20 h-16 rounded-lg object-cover border border-cinema-border shrink-0" />
-                  <div class="space-y-1.5 flex-1">
-                    <label for="admProjFile" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-cinema-gold/50 bg-cinema-gold/10 text-cinema-goldLight font-semibold">
-                      Upload Image
-                    </label>
-                    <input id="admProjFile" type="file" accept="image/*" class="hidden" />
-                  </div>
-                </div>
-                <div>
-                  <label class="block text-zinc-400 mb-1">ITEM *</label>
-                  <input id="admProjItem" type="text" value="${escapeHtml(editItemVal)}" placeholder="e.g. BenQ TK700" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white" />
-                </div>
-                <div>
-                  <label class="block text-zinc-400 mb-1">Specification *</label>
-                  <input id="admProjSpec" type="text" value="${escapeHtml(editSpecVal)}" placeholder="e.g. 4K UHD (3840 × 2160) · 3,200 ANSI Lumens" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white" />
-                </div>
-                <div>
-                  <label class="block text-zinc-400 mb-1">Price (INR) *</label>
-                  <input id="admProjPrice" type="number" min="0" value="${editing ? editing.price : ''}" placeholder="122000" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white" />
-                </div>
-                <div>
-                  <label class="block text-zinc-400 mb-1">Description (If any)</label>
-                  <textarea id="admProjDesc" rows="2" placeholder="Optional product details..." class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white">${escapeHtml(editing ? (editing.description || '') : '')}</textarea>
-                </div>
-                <div class="flex items-center gap-2 pt-2">
-                  <button type="button" id="saveProjBtn" class="px-4 py-2.5 rounded-xl gold-gradient text-black font-bold">${editing ? 'Update Projector' : 'Add Projector'}</button>
-                  ${editing ? `<button type="button" id="cancelProjEditBtn" class="px-4 py-2.5 rounded-xl border border-cinema-border text-zinc-300">Cancel</button>` : ''}
-                </div>
-              </div>
-            </div>
+      const CATEGORY_META = {
+        acoustics: {
+          arrayKey: 'acoustics',
+          title: 'Acoustics',
+          singular: 'Acoustic Item',
+          priceLabel: 'Price per Sq. Ft. (INR) *',
+          priceUnit: '/ Sq. Ft.',
+          fallbackImg: ASSETS.fabricWall
+        },
+        interior: {
+          arrayKey: 'interior',
+          title: 'Interior',
+          singular: 'Interior Item',
+          priceLabel: 'Price (INR — per Sq. Ft. for Ceiling/Carpet, Fixed for Rack) *',
+          priceUnit: '',
+          fallbackImg: ASSETS.gypsumCeiling,
+          hasGroup: true
+        },
+        seating: {
+          arrayKey: 'seats',
+          title: 'Seating',
+          singular: 'Seat Category',
+          priceLabel: 'Price per Seat (INR) *',
+          priceUnit: '/ Seat',
+          fallbackImg: ASSETS.seatPushback,
+          hasWidth: true
+        },
+        projectors: {
+          arrayKey: 'projectors',
+          title: 'Projector',
+          singular: 'Projector',
+          priceLabel: 'Price (INR) *',
+          priceUnit: '',
+          fallbackImg: ASSETS.projector4k
+        },
+        sounds: {
+          arrayKey: 'soundSystems',
+          title: 'Sound',
+          singular: 'Sound System Package',
+          priceLabel: 'Price (INR) *',
+          priceUnit: '',
+          fallbackImg: ASSETS.soundSystem
+        },
+        addons: {
+          arrayKey: 'addons',
+          title: 'Add-Ons',
+          singular: 'Add-On Item',
+          priceLabel: 'Price (INR) *',
+          priceUnit: '',
+          fallbackImg: ASSETS.addonBar
+        }
+      };
 
-            <div class="lg:col-span-7 space-y-3">
-              ${catalog.projectors.map((p, idx) => {
-                const pItem = p.item || `${p.brand || ''} ${p.model || ''}`.trim();
-                const pSpec = p.specification || `${p.resolution || ''} · ${p.brightness || ''}`.trim();
-                return `
-                  <div class="rounded-xl border border-cinema-border bg-cinema-surface p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div class="flex items-center gap-3.5">
-                      <img src="${p.image || ASSETS.projector4k}" alt="${escapeHtml(pItem)}" class="w-16 h-12 rounded-lg object-cover border border-cinema-border shrink-0" />
-                      <div>
-                        <div class="text-sm font-bold text-white">${escapeHtml(pItem)}</div>
-                        <div class="text-xs text-zinc-400">${escapeHtml(pSpec)}</div>
-                        <div class="text-sm font-extrabold text-cinema-goldLight mt-0.5">${formatINR(p.price)}</div>
-                      </div>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                      <button type="button" data-admin-action="move-proj-up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''} title="Move Up" class="px-2 py-1.5 rounded-lg border border-cinema-border text-xs text-zinc-300 hover:border-cinema-gold disabled:opacity-30">↑</button>
-                      <button type="button" data-admin-action="move-proj-down" data-idx="${idx}" ${idx === catalog.projectors.length - 1 ? 'disabled' : ''} title="Move Down" class="px-2 py-1.5 rounded-lg border border-cinema-border text-xs text-zinc-300 hover:border-cinema-gold disabled:opacity-30">↓</button>
-                      <button type="button" data-admin-action="edit-proj" data-id="${p.id}" class="px-3 py-1.5 rounded-lg border border-cinema-border text-xs text-zinc-200 hover:border-cinema-gold">Edit</button>
-                      <button type="button" data-admin-action="del-proj" data-id="${p.id}" class="px-3 py-1.5 rounded-lg border border-red-500/40 text-xs text-red-400 hover:bg-red-950/50">Delete</button>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        `;
-      } else if (state.adminTab === 'sounds') {
-        const editing = catalog.soundSystems.find(s => s.id === state.editingSoundId);
-        const previewImg = state.pendingSoundImage || (editing && editing.image) || ASSETS.soundSystem;
+      const catMeta = CATEGORY_META[state.adminTab];
+      if (catMeta) {
+        if (!Array.isArray(catalog[catMeta.arrayKey])) catalog[catMeta.arrayKey] = [];
+        const list = catalog[catMeta.arrayKey];
+        const editing = list.find(x => x.id === state.editingCatId);
+        const previewImg = state.pendingCatImage || (editing && editing.image) || catMeta.fallbackImg;
         const editItemVal = editing ? (editing.item || editing.name || '') : '';
-        const editSpecVal = editing ? (editing.specification || `${editing.avr || ''} · ${editing.channels || ''}`.trim()) : '';
-        const editDescVal = editing ? (editing.description || editing.specs || '') : '';
+        const editSpecVal = editing ? (editing.specification || editing.desc || '') : '';
+        const editPriceVal = editing ? (editing.price != null ? editing.price : (editing.rate || '')) : '';
+        const editDescVal = editing ? (editing.description || '') : '';
+        const editGroupVal = editing ? (editing.group || 'ceiling') : 'ceiling';
+        const editWidthVal = editing ? (editing.widthFt || 2) : 2;
+        const groupLabels = { ceiling: 'Acoustic Ceiling', rack: 'Media Rack', carpet: 'Home Theatre Carpet' };
+
         container.innerHTML = `
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Unified Add / Edit Form -->
             <div class="lg:col-span-5 rounded-2xl border border-cinema-border bg-cinema-surface p-5 space-y-4">
-              <h3 class="text-base font-bold text-white">${editing ? 'Edit Sound System Package' : 'Add New Sound System Package'}</h3>
+              <h3 class="text-base font-bold text-white">${editing ? 'Edit ' + catMeta.singular : 'Add New ' + catMeta.singular}</h3>
               <div class="space-y-3 text-xs">
                 <div class="flex items-center gap-3">
-                  <img id="admSoundPreview" src="${previewImg}" alt="Sound system preview" class="w-20 h-16 rounded-lg object-cover border border-cinema-border shrink-0" />
+                  <img id="admCatPreview" src="${previewImg}" alt="Preview" class="w-20 h-16 rounded-lg object-cover border border-cinema-border shrink-0" />
                   <div class="space-y-1.5 flex-1">
-                    <label for="admSoundFile" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-cinema-gold/50 bg-cinema-gold/10 text-cinema-goldLight font-semibold">
+                    <label for="admCatFile" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-cinema-gold/50 bg-cinema-gold/10 text-cinema-goldLight font-semibold">
                       Upload Image
                     </label>
-                    <input id="admSoundFile" type="file" accept="image/*" class="hidden" />
+                    <input id="admCatFile" type="file" accept="image/*" class="hidden" />
+                    <div class="text-[10px] text-zinc-500">Uploads directly to Cloudinary</div>
                   </div>
                 </div>
+                ${catMeta.hasGroup ? `
+                  <div>
+                    <label class="block text-zinc-400 mb-1">Interior Sub-Section *</label>
+                    <select id="admCatGroup" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white">
+                      <option value="ceiling" ${editGroupVal === 'ceiling' ? 'selected' : ''}>Acoustic Ceiling (/ Sq. Ft.)</option>
+                      <option value="rack" ${editGroupVal === 'rack' ? 'selected' : ''}>Media Rack (Fixed Price)</option>
+                      <option value="carpet" ${editGroupVal === 'carpet' ? 'selected' : ''}>Home Theatre Carpet (/ Sq. Ft.)</option>
+                    </select>
+                  </div>
+                ` : ''}
+                ${catMeta.hasWidth ? `
+                  <div>
+                    <label class="block text-zinc-400 mb-1">Seat Width (Feet) *</label>
+                    <input id="admCatWidth" type="number" step="0.5" min="1" max="20" value="${editWidthVal}" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white" />
+                  </div>
+                ` : ''}
                 <div>
                   <label class="block text-zinc-400 mb-1">ITEM *</label>
-                  <input id="admSndItem" type="text" value="${escapeHtml(editItemVal)}" placeholder="e.g. Denon AVR-X2800H 5.1.2 Cinema Package" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white" />
+                  <input id="admCatItem" type="text" value="${escapeHtml(editItemVal)}" placeholder="Enter item name" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white" />
                 </div>
                 <div>
                   <label class="block text-zinc-400 mb-1">Specification *</label>
-                  <input id="admSndSpec" type="text" value="${escapeHtml(editSpecVal)}" placeholder="e.g. 7.2ch 8K AVR · 5.1.2 Dolby Atmos Speakers · 10-inch Sub" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white" />
+                  <input id="admCatSpec" type="text" value="${escapeHtml(editSpecVal)}" placeholder="Enter specification shown on page & PDF" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white" />
                 </div>
                 <div>
-                  <label class="block text-zinc-400 mb-1">Price (INR) *</label>
-                  <input id="admSndPrice" type="number" min="0" value="${editing ? editing.price : ''}" placeholder="185000" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white" />
+                  <label class="block text-zinc-400 mb-1">${catMeta.priceLabel}</label>
+                  <input id="admCatPrice" type="number" min="0" value="${editPriceVal}" placeholder="Enter price in INR" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white" />
                 </div>
                 <div>
                   <label class="block text-zinc-400 mb-1">Description (If any)</label>
-                  <textarea id="admSndDesc" rows="2" placeholder="Optional package details..." class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white">${escapeHtml(editDescVal)}</textarea>
+                  <textarea id="admCatDesc" rows="2" placeholder="Optional additional details..." class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white">${escapeHtml(editDescVal)}</textarea>
                 </div>
                 <div class="flex items-center gap-2 pt-2">
-                  <button type="button" id="saveSoundBtn" class="px-4 py-2.5 rounded-xl gold-gradient text-black font-bold">${editing ? 'Update Package' : 'Add Package'}</button>
-                  ${editing ? `<button type="button" id="cancelSoundEditBtn" class="px-4 py-2.5 rounded-xl border border-cinema-border text-zinc-300">Cancel</button>` : ''}
+                  <button type="button" id="saveCatItemBtn" class="px-4 py-2.5 rounded-xl gold-gradient text-black font-bold">${editing ? 'Update Item' : 'Add Item'}</button>
+                  ${editing ? `<button type="button" id="cancelCatEditBtn" class="px-4 py-2.5 rounded-xl border border-cinema-border text-zinc-300">Cancel</button>` : ''}
                 </div>
               </div>
             </div>
 
+            <!-- Category Items List -->
             <div class="lg:col-span-7 space-y-3">
-              ${catalog.soundSystems.map((s, idx) => {
-                const sItem = s.item || s.name || '';
-                const sSpec = s.specification || `${s.channels || ''} · ${s.avr || ''}`.trim();
+              ${list.length === 0 ? `
+                <div class="rounded-xl border border-dashed border-cinema-border bg-cinema-surface p-8 text-center text-xs text-zinc-400">
+                  No items in ${catMeta.title} yet. Add your first item on the left.
+                </div>
+              ` : list.map((it, idx) => {
+                const itName = it.item || it.name || '';
+                const itSpec = it.specification || it.desc || '';
+                const itPrice = it.price != null ? it.price : (it.rate || 0);
+                const subTag = catMeta.hasGroup
+                  ? `<span class="inline-block px-2 py-0.5 rounded bg-cinema-gold/15 text-cinema-goldLight text-[10px] font-semibold mr-1.5">${groupLabels[it.group] || it.group}</span>`
+                  : catMeta.hasWidth
+                    ? `<span class="inline-block px-2 py-0.5 rounded bg-cinema-gold/15 text-cinema-goldLight text-[10px] font-semibold mr-1.5">Width: ${it.widthFt} Ft</span>`
+                    : '';
+                const unitTxt = catMeta.hasGroup
+                  ? (it.group === 'rack' ? '' : ' / Sq. Ft.')
+                  : (catMeta.priceUnit ? ' ' + catMeta.priceUnit : '');
                 return `
                   <div class="rounded-xl border border-cinema-border bg-cinema-surface p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div class="flex items-center gap-3.5">
-                      <img src="${s.image || ASSETS.soundSystem}" alt="${escapeHtml(sItem)}" class="w-16 h-12 rounded-lg object-cover border border-cinema-border shrink-0" />
-                      <div>
-                        <div class="text-sm font-bold text-white">${escapeHtml(sItem)}</div>
-                        <div class="text-xs text-zinc-400">${escapeHtml(sSpec)}</div>
-                        <div class="text-sm font-extrabold text-cinema-goldLight mt-0.5">${formatINR(s.price)}</div>
+                    <div class="flex items-center gap-3.5 min-w-0">
+                      <img src="${it.image || catMeta.fallbackImg}" alt="${escapeHtml(itName)}" class="w-16 h-12 rounded-lg object-cover border border-cinema-border shrink-0" />
+                      <div class="min-w-0">
+                        <div class="text-sm font-bold text-white truncate">${subTag}${escapeHtml(itName)}</div>
+                        <div class="text-xs text-zinc-400 line-clamp-2">${escapeHtml(itSpec)}</div>
+                        <div class="text-sm font-extrabold text-cinema-goldLight mt-0.5">${formatINR(itPrice)}<span class="text-[11px] font-normal text-zinc-400">${unitTxt}</span></div>
                       </div>
                     </div>
-                    <div class="flex items-center gap-1.5">
-                      <button type="button" data-admin-action="move-sound-up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''} title="Move Up" class="px-2 py-1.5 rounded-lg border border-cinema-border text-xs text-zinc-300 hover:border-cinema-gold disabled:opacity-30">↑</button>
-                      <button type="button" data-admin-action="move-sound-down" data-idx="${idx}" ${idx === catalog.soundSystems.length - 1 ? 'disabled' : ''} title="Move Down" class="px-2 py-1.5 rounded-lg border border-cinema-border text-xs text-zinc-300 hover:border-cinema-gold disabled:opacity-30">↓</button>
-                      <button type="button" data-admin-action="edit-sound" data-id="${s.id}" class="px-3 py-1.5 rounded-lg border border-cinema-border text-xs text-zinc-200 hover:border-cinema-gold">Edit</button>
-                      <button type="button" data-admin-action="del-sound" data-id="${s.id}" class="px-3 py-1.5 rounded-lg border border-red-500/40 text-xs text-red-400 hover:bg-red-950/50">Delete</button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" data-cat-action="move-up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''} title="Move Up" class="px-2 py-1.5 rounded-lg border border-cinema-border text-xs text-zinc-300 hover:border-cinema-gold disabled:opacity-30">↑</button>
+                      <button type="button" data-cat-action="move-down" data-idx="${idx}" ${idx === list.length - 1 ? 'disabled' : ''} title="Move Down" class="px-2 py-1.5 rounded-lg border border-cinema-border text-xs text-zinc-300 hover:border-cinema-gold disabled:opacity-30">↓</button>
+                      <button type="button" data-cat-action="edit" data-id="${it.id}" class="px-3 py-1.5 rounded-lg border border-cinema-border text-xs text-zinc-200 hover:border-cinema-gold">Edit</button>
+                      <button type="button" data-cat-action="delete" data-id="${it.id}" class="px-3 py-1.5 rounded-lg border border-red-500/40 text-xs text-red-400 hover:bg-red-950/50">Delete</button>
                     </div>
                   </div>
                 `;
               }).join('')}
-            </div>
-          </div>
-        `;
-      } else if (state.adminTab === 'addons') {
-        const addons = catalog.addons || [];
-        const editing = addons.find(a => a.id === state.editingAddonId);
-        const previewImg = state.pendingAddonImage || (editing && editing.image) || ASSETS.addonBar;
-        container.innerHTML = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-5 rounded-2xl border border-cinema-border bg-cinema-surface p-5 space-y-4">
-              <h3 class="text-base font-bold text-white">${editing ? 'Edit Add-On Item' : 'Add New Add-On Item'}</h3>
-              <div class="space-y-3 text-xs">
-                <div class="flex items-center gap-3">
-                  <img id="admAddonPreview" src="${previewImg}" alt="Add-On preview" class="w-20 h-16 rounded-lg object-cover border border-cinema-border shrink-0" />
-                  <div class="space-y-1.5 flex-1">
-                    <label for="admAddonFile" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-cinema-gold/50 bg-cinema-gold/10 text-cinema-goldLight font-semibold">
-                      Upload Image
-                    </label>
-                    <input id="admAddonFile" type="file" accept="image/*" class="hidden" />
-                  </div>
-                </div>
-                <div>
-                  <label class="block text-zinc-400 mb-1">Item Name *</label>
-                  <input id="admAddonName" type="text" value="${escapeHtml(editing ? editing.name : '')}" placeholder="e.g. Bar Counter" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white" />
-                </div>
-                <div>
-                  <label class="block text-zinc-400 mb-1">SPECIFICATION *</label>
-                  <input id="admAddonSpec" type="text" value="${escapeHtml(editing ? (editing.specification || '') : '')}" placeholder="e.g. Custom home theatre bar counter with LED accent" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white" />
-                </div>
-                <div>
-                  <label class="block text-zinc-400 mb-1">RATE (INR) *</label>
-                  <input id="admAddonRate" type="number" min="0" value="${editing ? editing.rate : ''}" placeholder="30000" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white" />
-                </div>
-                <div class="flex items-center gap-2 pt-2">
-                  <button type="button" id="saveAddonBtn" class="px-4 py-2.5 rounded-xl gold-gradient text-black font-bold">${editing ? 'Update Add-On' : 'Add Add-On'}</button>
-                  ${editing ? `<button type="button" id="cancelAddonEditBtn" class="px-4 py-2.5 rounded-xl border border-cinema-border text-zinc-300">Cancel</button>` : ''}
-                </div>
-              </div>
-            </div>
-
-            <div class="lg:col-span-7 space-y-3">
-              ${addons.map((a, idx) => `
-                <div class="rounded-xl border border-cinema-border bg-cinema-surface p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div class="flex items-center gap-3.5">
-                    <img src="${a.image || ASSETS.addonBar}" alt="${escapeHtml(a.name)}" class="w-16 h-12 rounded-lg object-cover border border-cinema-border shrink-0" />
-                    <div>
-                      <div class="text-sm font-bold text-white">${escapeHtml(a.name)}</div>
-                      <div class="text-xs text-zinc-400">${escapeHtml(a.specification || '')}</div>
-                      <div class="text-sm font-extrabold text-cinema-goldLight mt-0.5">${formatINR(a.rate)}</div>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-1.5">
-                    <button type="button" data-admin-action="move-addon-up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''} title="Move Up" class="px-2 py-1.5 rounded-lg border border-cinema-border text-xs text-zinc-300 hover:border-cinema-gold disabled:opacity-30">↑</button>
-                    <button type="button" data-admin-action="move-addon-down" data-idx="${idx}" ${idx === addons.length - 1 ? 'disabled' : ''} title="Move Down" class="px-2 py-1.5 rounded-lg border border-cinema-border text-xs text-zinc-300 hover:border-cinema-gold disabled:opacity-30">↓</button>
-                    <button type="button" data-admin-action="edit-addon" data-id="${a.id}" class="px-3 py-1.5 rounded-lg border border-cinema-border text-xs text-zinc-200 hover:border-cinema-gold">Edit</button>
-                    <button type="button" data-admin-action="del-addon" data-id="${a.id}" class="px-3 py-1.5 rounded-lg border border-red-500/40 text-xs text-red-400 hover:bg-red-950/50">Delete</button>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        `;
-      } else if (state.adminTab === 'itemtexts') {
-        const txt = catalog.itemTexts || getDefaultCatalog().itemTexts;
-        const textRows = [
-          ['room_structure', 'Room Structure'],
-          ['roof_construction', 'Roof Construction'],
-          ['wall_fabric', 'Wall Acoustic — Fabric Panels'],
-          ['wall_pet', 'Wall Acoustic — PET Panels'],
-          ['ceiling_gypsum', 'Ceiling — Gypsum with Felt'],
-          ['ceiling_pet', 'Ceiling — PET Panels'],
-          ['rack_normal', 'Media Rack — Normal'],
-          ['rack_doors', 'Media Rack — With Doors'],
-          ['carpet_normal', 'Carpet — Normal 6mm'],
-          ['carpet_premium', 'Carpet — Premium 12mm'],
-          ['platform', 'Raised Seating Platform'],
-          ['projector_mount', 'Projector Mount'],
-          ['hdmi_cable', '10 Metre HDMI Cable'],
-          ['screen', 'Projector Screen'],
-          ['firetv_hd', 'Streaming — Fire TV Full HD'],
-          ['firetv_4k', 'Streaming — Fire TV 4K'],
-          ['electrical', 'Electrical & Lighting Works'],
-          ['installation', 'Transportation, Installation & Calibration']
-        ];
-        container.innerHTML = `
-          <div class="space-y-6">
-            <div class="rounded-2xl border border-cinema-border bg-cinema-surface p-5 sm:p-6 space-y-4">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <h3 class="text-base font-bold text-white">Edit All ITEM Names &amp; Specifications</h3>
-                  <p class="text-xs text-zinc-400 mt-0.5">Customize the exact ITEM name and Specification printed in the Live Summary, Quotation Table, and Downloaded PDF.</p>
-                </div>
-                <button type="button" id="saveAllItemTextsBtn" class="px-4 py-2.5 rounded-xl gold-gradient text-black text-xs font-bold self-start sm:self-auto">Save All ITEM &amp; Specs</button>
-              </div>
-
-              <div class="space-y-3 text-xs">
-                <div class="hidden md:grid grid-cols-12 gap-3 text-[11px] uppercase tracking-wider text-zinc-500 px-1">
-                  <div class="col-span-3">Section</div>
-                  <div class="col-span-4">ITEM Name</div>
-                  <div class="col-span-5">Specification</div>
-                </div>
-                ${textRows.map(([k, label]) => {
-                  const row = txt[k] || { name: label, spec: '' };
-                  return `
-                    <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center p-3 rounded-xl bg-cinema-card/60 border border-cinema-border/70">
-                      <div class="md:col-span-3 text-zinc-400 font-semibold">${escapeHtml(label)}</div>
-                      <div class="md:col-span-4">
-                        <input type="text" data-itemtext-name="${k}" value="${escapeHtml(row.name)}" placeholder="ITEM name" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white" />
-                      </div>
-                      <div class="md:col-span-5">
-                        <input type="text" data-itemtext-spec="${k}" value="${escapeHtml(row.spec)}" placeholder="Specification" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white" />
-                      </div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-
-              <div class="pt-4 border-t border-cinema-border space-y-3 text-xs">
-                <h4 class="text-sm font-bold text-cinema-goldLight">Seating Categories — ITEM &amp; Specification</h4>
-                ${catalog.seats.map(seat => `
-                  <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center p-3 rounded-xl bg-cinema-card/60 border border-cinema-border/70">
-                    <div class="md:col-span-3 text-zinc-400 font-semibold">Seat (${seat.widthFt} Ft)</div>
-                    <div class="md:col-span-4">
-                      <input type="text" data-seattext-name="${seat.id}" value="${escapeHtml(seat.name)}" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white" />
-                    </div>
-                    <div class="md:col-span-5">
-                      <input type="text" data-seattext-desc="${seat.id}" value="${escapeHtml(seat.desc || '')}" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white" />
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
             </div>
           </div>
         `;
@@ -3269,189 +3190,148 @@
     }
 
     function bindAdminEvents() {
-      const admProjFile = document.getElementById('admProjFile');
-      if (admProjFile) {
-        admProjFile.addEventListener('change', (e) => {
+      const TAB_TO_KEY = {
+        acoustics: 'acoustics',
+        interior: 'interior',
+        seating: 'seats',
+        projectors: 'projectors',
+        sounds: 'soundSystems',
+        addons: 'addons'
+      };
+      const TAB_FALLBACK_IMG = {
+        acoustics: ASSETS.fabricWall,
+        interior: ASSETS.gypsumCeiling,
+        seating: ASSETS.seatPushback,
+        projectors: ASSETS.projector4k,
+        sounds: ASSETS.soundSystem,
+        addons: ASSETS.addonBar
+      };
+
+      const admCatFile = document.getElementById('admCatFile');
+      if (admCatFile) {
+        admCatFile.addEventListener('change', (e) => {
           const f = e.target.files[0];
           if (!f) return;
           readAndResizeImage(f, (dataUrl) => {
-            state.pendingProjImage = dataUrl;
-            const prev = document.getElementById('admProjPreview');
+            state.pendingCatImage = dataUrl;
+            const prev = document.getElementById('admCatPreview');
             if (prev) prev.src = dataUrl;
           });
         });
       }
 
-      const saveProjBtn = document.getElementById('saveProjBtn');
-      if (saveProjBtn) {
-        saveProjBtn.addEventListener('click', () => {
-          const item = document.getElementById('admProjItem').value.trim();
-          const specification = document.getElementById('admProjSpec').value.trim();
-          const price = Math.max(0, Math.round(Number(document.getElementById('admProjPrice').value) || 0));
-          const description = document.getElementById('admProjDesc').value.trim();
-          if (!item || !specification || !price) {
-            showToast('Please enter ITEM, Specification, and a valid Price (INR).', 'error');
+      const saveCatBtn = document.getElementById('saveCatItemBtn');
+      if (saveCatBtn) {
+        saveCatBtn.addEventListener('click', () => {
+          const arrayKey = TAB_TO_KEY[state.adminTab];
+          if (!arrayKey) return;
+          const item = document.getElementById('admCatItem').value.trim();
+          const specification = document.getElementById('admCatSpec').value.trim();
+          const price = Math.max(0, Math.round(Number(document.getElementById('admCatPrice').value) || 0));
+          const description = document.getElementById('admCatDesc').value.trim();
+          const groupEl = document.getElementById('admCatGroup');
+          const widthEl = document.getElementById('admCatWidth');
+
+          if (!item || !specification) {
+            showToast('Please enter ITEM and Specification.', 'error');
             return;
           }
-          if (state.editingProjectorId) {
-            const idx = catalog.projectors.findIndex(p => p.id === state.editingProjectorId);
+
+          if (!Array.isArray(catalog[arrayKey])) catalog[arrayKey] = [];
+          const list = catalog[arrayKey];
+          const fallbackImg = TAB_FALLBACK_IMG[state.adminTab] || ASSETS.fabricWall;
+
+          if (state.editingCatId) {
+            const idx = list.findIndex(x => x.id === state.editingCatId);
             if (idx >= 0) {
-              const img = state.pendingProjImage || catalog.projectors[idx].image || ASSETS.projector4k;
-              catalog.projectors[idx] = { id: catalog.projectors[idx].id, item, specification, price, description, image: img };
+              const prevObj = list[idx];
+              const updated = {
+                ...prevObj,
+                item,
+                name: item,
+                specification,
+                price,
+                description,
+                image: state.pendingCatImage || prevObj.image || fallbackImg
+              };
+              if (groupEl) updated.group = groupEl.value;
+              if (widthEl) updated.widthFt = Math.max(1, Number(widthEl.value) || 2);
+              list[idx] = updated;
             }
-            state.editingProjectorId = null;
-            state.pendingProjImage = null;
-            showToast('Projector updated and synced to quotation builder.', 'success');
+            state.editingCatId = null;
+            state.pendingCatImage = null;
+            showToast('Item updated and synced to page & PDF.', 'success');
           } else {
-            catalog.projectors.push({
-              id: 'proj_' + Date.now(),
-              item, specification, price, description,
-              image: state.pendingProjImage || ASSETS.projector4k
-            });
-            state.pendingProjImage = null;
-            showToast('New projector added to catalog.', 'success');
+            const newObj = {
+              id: arrayKey + '_' + Date.now(),
+              item,
+              name: item,
+              specification,
+              price,
+              description,
+              image: state.pendingCatImage || fallbackImg
+            };
+            if (groupEl) newObj.group = groupEl.value;
+            if (widthEl) newObj.widthFt = Math.max(1, Number(widthEl.value) || 2);
+            list.push(newObj);
+            state.pendingCatImage = null;
+            showToast('New item added and synced to page & PDF.', 'success');
           }
           saveCatalog(catalog);
           renderAll();
         });
       }
 
-      const cancelProjEditBtn = document.getElementById('cancelProjEditBtn');
-      if (cancelProjEditBtn) {
-        cancelProjEditBtn.addEventListener('click', () => { state.editingProjectorId = null; state.pendingProjImage = null; renderAdminPanel(); });
-      }
-
-      const admSoundFile = document.getElementById('admSoundFile');
-      if (admSoundFile) {
-        admSoundFile.addEventListener('change', (e) => {
-          const f = e.target.files[0];
-          if (!f) return;
-          readAndResizeImage(f, (dataUrl) => {
-            state.pendingSoundImage = dataUrl;
-            const prev = document.getElementById('admSoundPreview');
-            if (prev) prev.src = dataUrl;
-          });
+      const cancelCatBtn = document.getElementById('cancelCatEditBtn');
+      if (cancelCatBtn) {
+        cancelCatBtn.addEventListener('click', () => {
+          state.editingCatId = null;
+          state.pendingCatImage = null;
+          renderAdminPanel();
         });
       }
 
-      const saveSoundBtn = document.getElementById('saveSoundBtn');
-      if (saveSoundBtn) {
-        saveSoundBtn.addEventListener('click', () => {
-          const item = document.getElementById('admSndItem').value.trim();
-          const specification = document.getElementById('admSndSpec').value.trim();
-          const price = Math.max(0, Math.round(Number(document.getElementById('admSndPrice').value) || 0));
-          const description = document.getElementById('admSndDesc').value.trim();
-          if (!item || !specification || !price) {
-            showToast('Please enter ITEM, Specification, and a valid Price (INR).', 'error');
-            return;
-          }
-          if (state.editingSoundId) {
-            const idx = catalog.soundSystems.findIndex(s => s.id === state.editingSoundId);
-            if (idx >= 0) {
-              const img = state.pendingSoundImage || catalog.soundSystems[idx].image || ASSETS.soundSystem;
-              catalog.soundSystems[idx] = { id: catalog.soundSystems[idx].id, item, specification, price, description, image: img };
+      document.querySelectorAll('[data-cat-action]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const arrayKey = TAB_TO_KEY[state.adminTab];
+          if (!arrayKey || !Array.isArray(catalog[arrayKey])) return;
+          const list = catalog[arrayKey];
+          const act = btn.dataset.catAction;
+          const idx = Number(btn.dataset.idx);
+          const id = btn.dataset.id;
+
+          if (act === 'move-up' && idx > 0) {
+            [list[idx - 1], list[idx]] = [list[idx], list[idx - 1]];
+            saveCatalog(catalog);
+            showToast('Order updated.', 'success');
+            renderAdminPanel();
+          } else if (act === 'move-down' && idx < list.length - 1) {
+            [list[idx + 1], list[idx]] = [list[idx], list[idx + 1]];
+            saveCatalog(catalog);
+            showToast('Order updated.', 'success');
+            renderAdminPanel();
+          } else if (act === 'edit') {
+            state.editingCatId = id;
+            state.pendingCatImage = null;
+            renderAdminPanel();
+          } else if (act === 'delete') {
+            catalog[arrayKey] = list.filter(x => x.id !== id);
+            if (state.editingCatId === id) state.editingCatId = null;
+            if (arrayKey === 'acoustics' && state.wallAcoustic === id) state.wallAcoustic = null;
+            if (arrayKey === 'interior') {
+              if (state.ceilingType === id) state.ceilingType = null;
+              if (state.mediaRack === id) state.mediaRack = null;
+              if (state.carpetType === id) state.carpetType = null;
             }
-            state.editingSoundId = null;
-            state.pendingSoundImage = null;
-            showToast('Sound system package updated.', 'success');
-          } else {
-            catalog.soundSystems.push({
-              id: 'snd_' + Date.now(),
-              item, specification, price, description,
-              image: state.pendingSoundImage || ASSETS.soundSystem
-            });
-            state.pendingSoundImage = null;
-            showToast('New sound system package added.', 'success');
+            if (arrayKey === 'projectors' && state.projectorId === id) state.projectorId = null;
+            if (arrayKey === 'soundSystems' && state.soundSystemId === id) state.soundSystemId = null;
+            if (arrayKey === 'addons') state.selectedAddons = state.selectedAddons.filter(a => a !== id);
+            saveCatalog(catalog);
+            showToast('Item deleted.', 'info');
+            renderAll();
           }
-          saveCatalog(catalog);
-          renderAll();
         });
-      }
-
-      const saveAllItemTextsBtn = document.getElementById('saveAllItemTextsBtn');
-      if (saveAllItemTextsBtn) {
-        saveAllItemTextsBtn.addEventListener('click', () => {
-          if (!catalog.itemTexts) catalog.itemTexts = getDefaultCatalog().itemTexts;
-          document.querySelectorAll('[data-itemtext-name]').forEach(inp => {
-            const k = inp.dataset.itemtextName;
-            if (!catalog.itemTexts[k]) catalog.itemTexts[k] = { name: '', spec: '' };
-            catalog.itemTexts[k].name = inp.value.trim();
-          });
-          document.querySelectorAll('[data-itemtext-spec]').forEach(inp => {
-            const k = inp.dataset.itemtextSpec;
-            if (!catalog.itemTexts[k]) catalog.itemTexts[k] = { name: '', spec: '' };
-            catalog.itemTexts[k].spec = inp.value.trim();
-          });
-          document.querySelectorAll('[data-seattext-name]').forEach(inp => {
-            const seat = catalog.seats.find(s => s.id === inp.dataset.seattextName);
-            if (seat && inp.value.trim()) seat.name = inp.value.trim();
-          });
-          document.querySelectorAll('[data-seattext-desc]').forEach(inp => {
-            const seat = catalog.seats.find(s => s.id === inp.dataset.seattextDesc);
-            if (seat) seat.desc = inp.value.trim();
-          });
-          saveCatalog(catalog);
-          showToast('All ITEM names & Specifications saved live.', 'success');
-          renderAll();
-        });
-      }
-
-      const cancelSoundEditBtn = document.getElementById('cancelSoundEditBtn');
-      if (cancelSoundEditBtn) {
-        cancelSoundEditBtn.addEventListener('click', () => { state.editingSoundId = null; state.pendingSoundImage = null; renderAdminPanel(); });
-      }
-
-      const admAddonFile = document.getElementById('admAddonFile');
-      if (admAddonFile) {
-        admAddonFile.addEventListener('change', (e) => {
-          const f = e.target.files[0];
-          if (!f) return;
-          readAndResizeImage(f, (dataUrl) => {
-            state.pendingAddonImage = dataUrl;
-            const prev = document.getElementById('admAddonPreview');
-            if (prev) prev.src = dataUrl;
-          });
-        });
-      }
-
-      const saveAddonBtn = document.getElementById('saveAddonBtn');
-      if (saveAddonBtn) {
-        saveAddonBtn.addEventListener('click', () => {
-          const name = document.getElementById('admAddonName').value.trim();
-          const specification = document.getElementById('admAddonSpec').value.trim();
-          const rate = Math.max(0, Math.round(Number(document.getElementById('admAddonRate').value) || 0));
-          if (!name || !specification) {
-            showToast('Please enter Item Name and SPECIFICATION.', 'error');
-            return;
-          }
-          if (!Array.isArray(catalog.addons)) catalog.addons = [];
-          if (state.editingAddonId) {
-            const idx = catalog.addons.findIndex(a => a.id === state.editingAddonId);
-            if (idx >= 0) {
-              const img = state.pendingAddonImage || catalog.addons[idx].image || ASSETS.addonBar;
-              catalog.addons[idx] = { id: catalog.addons[idx].id, name, specification, rate, image: img };
-            }
-            state.editingAddonId = null;
-            state.pendingAddonImage = null;
-            showToast('Add-On updated live.', 'success');
-          } else {
-            catalog.addons.push({
-              id: 'addon_' + Date.now(),
-              name, specification, rate,
-              image: state.pendingAddonImage || ASSETS.addonBar
-            });
-            state.pendingAddonImage = null;
-            showToast('New Add-On added.', 'success');
-          }
-          saveCatalog(catalog);
-          renderAll();
-        });
-      }
-
-      const cancelAddonEditBtn = document.getElementById('cancelAddonEditBtn');
-      if (cancelAddonEditBtn) {
-        cancelAddonEditBtn.addEventListener('click', () => { state.editingAddonId = null; state.pendingAddonImage = null; renderAdminPanel(); });
-      }
+      });
 
       // All Product Images tab handlers
       document.querySelectorAll('[data-img-upload-target]').forEach(inp => {
@@ -4494,6 +4374,8 @@
     document.querySelectorAll('.admin-tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         state.adminTab = btn.dataset.adminTab;
+        state.editingCatId = null;
+        state.pendingCatImage = null;
         renderAdminPanel();
       });
     });
