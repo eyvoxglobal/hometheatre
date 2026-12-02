@@ -1645,8 +1645,7 @@
                   class="card-selectable text-left rounded-2xl border border-cinema-border bg-cinema-card overflow-hidden flex flex-col ${selected ? 'card-selected' : ''}">
                   <div class="relative aspect-[4/3] w-full overflow-hidden bg-cinema-bg">
                     <img src="${item.image || ASSETS.fabricWall}" alt="${escapeHtml(item.item)}" class="w-full h-full object-cover" />
-                    <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/75 border border-cinema-gold/40 text-[11px] font-semibold text-cinema-goldLight">Option ${String.fromCharCode(65 + idx)}</span>
-                    ${selected ? '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full gold-gradient text-black text-[11px] font-bold">Selected</span>' : ''}
+                    <span class="absolute top-3 right-3 px-3 py-1 rounded-full text-[11px] font-bold transition-all ${selected ? 'gold-gradient text-black shadow-md' : 'bg-black/75 border border-cinema-gold/60 text-cinema-goldLight'}">${selected ? 'Selected' : 'Select'}</span>
                   </div>
                   <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
                     <div>
@@ -1704,7 +1703,7 @@
                     class="card-selectable text-left rounded-2xl border border-cinema-border bg-cinema-card overflow-hidden flex flex-col ${selected ? 'card-selected' : ''}">
                     <div class="relative aspect-[4/3] overflow-hidden">
                       <img src="${c.image || ASSETS.gypsumCeiling}" alt="${escapeHtml(c.item)}" class="w-full h-full object-cover" />
-                      ${selected ? '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full gold-gradient text-black text-[11px] font-bold">Selected</span>' : ''}
+                      <span class="absolute top-3 right-3 px-3 py-1 rounded-full text-[11px] font-bold transition-all ${selected ? 'gold-gradient text-black shadow-md' : 'bg-black/75 border border-cinema-gold/60 text-cinema-goldLight'}">${selected ? 'Selected' : 'Select'}</span>
                     </div>
                     <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
                       <div>
@@ -1744,7 +1743,7 @@
                     class="card-selectable text-left rounded-2xl border border-cinema-border bg-cinema-card overflow-hidden flex flex-col ${selected ? 'card-selected' : ''}">
                     <div class="relative aspect-[4/3] overflow-hidden">
                       <img src="${rk.image || ASSETS.rackNormal}" alt="${escapeHtml(rk.item)}" class="w-full h-full object-cover" />
-                      ${selected ? '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full gold-gradient text-black text-[11px] font-bold">Selected</span>' : ''}
+                      <span class="absolute top-3 right-3 px-3 py-1 rounded-full text-[11px] font-bold transition-all ${selected ? 'gold-gradient text-black shadow-md' : 'bg-black/75 border border-cinema-gold/60 text-cinema-goldLight'}">${selected ? 'Selected' : 'Select'}</span>
                     </div>
                     <div class="p-4 flex-1 flex flex-col justify-between space-y-2.5">
                       <div>
@@ -1784,7 +1783,7 @@
                     class="card-selectable text-left rounded-2xl border border-cinema-border bg-cinema-card overflow-hidden flex flex-col ${selected ? 'card-selected' : ''}">
                     <div class="relative aspect-[4/3] overflow-hidden">
                       <img src="${cp.image || ASSETS.carpetNormal}" alt="${escapeHtml(cp.item)}" class="w-full h-full object-cover" />
-                      ${selected ? '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full gold-gradient text-black text-[11px] font-bold">Selected</span>' : ''}
+                      <span class="absolute top-3 right-3 px-3 py-1 rounded-full text-[11px] font-bold transition-all ${selected ? 'gold-gradient text-black shadow-md' : 'bg-black/75 border border-cinema-gold/60 text-cinema-goldLight'}">${selected ? 'Selected' : 'Select'}</span>
                     </div>
                     <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
                       <div>
@@ -1830,7 +1829,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <span class="text-xs font-bold uppercase tracking-widest text-cinema-gold">Step 4 of 8</span>
-                <h2 class="font-display text-xl sm:text-2xl font-bold text-white mt-1">Choose Your Home Theatre Seats</h2>
+                <h2 class="font-display text-xl sm:text-2xl font-bold text-white mt-1">Choose Your Home Theatre Seats <span class="text-cinema-goldLight font-sans text-sm sm:text-base font-semibold ml-1">— Select Number of seats</span></h2>
                 <p class="text-xs text-zinc-400 mt-1">Row width is matched to your ${formatNum(dims.width)}-foot room width. Exceeded seats are added on the screen side above Row 1.</p>
               </div>
               <button type="button" id="toggleSkipSeatingBtn" class="px-3.5 py-2 rounded-xl border text-xs font-semibold transition-all self-start sm:self-auto ${state.seatingNotRequired ? 'border-cinema-gold bg-cinema-gold/15 text-cinema-goldLight' : 'border-cinema-border bg-cinema-card text-zinc-300 hover:text-white'}">
@@ -1864,12 +1863,12 @@
                       </div>
                       <div class="pt-2 border-t border-cinema-border/70 flex items-center justify-between">
                         <div class="text-sm font-extrabold text-cinema-goldLight">${formatINR(seat.price)}</div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2.5">
                           <button type="button" data-action="seat-dec" data-id="${seat.id}" ${qty <= 0 ? 'disabled' : ''}
-                            class="w-8 h-8 rounded-lg border border-cinema-border bg-cinema-bg hover:border-cinema-gold text-white font-bold flex items-center justify-center disabled:opacity-35">−</button>
-                          <span class="w-6 text-center text-sm font-bold text-white">${qty}</span>
+                            class="w-11 h-11 rounded-xl border border-cinema-border bg-cinema-bg hover:border-cinema-gold text-white text-xl font-extrabold flex items-center justify-center disabled:opacity-35 transition-colors">−</button>
+                          <span class="w-8 text-center text-lg font-extrabold text-white">${qty}</span>
                           <button type="button" data-action="seat-inc" data-id="${seat.id}" ${tooWide ? 'disabled' : ''}
-                            class="w-8 h-8 rounded-lg border border-cinema-border bg-cinema-bg hover:border-cinema-gold text-white font-bold flex items-center justify-center disabled:opacity-35">+</button>
+                            class="w-11 h-11 rounded-xl border border-cinema-gold/60 bg-cinema-gold/10 hover:bg-cinema-gold/25 text-cinema-goldLight text-xl font-extrabold flex items-center justify-center disabled:opacity-35 transition-colors">+</button>
                         </div>
                       </div>
                     </div>
@@ -1959,7 +1958,7 @@
                       class="card-selectable text-left rounded-2xl border border-cinema-border bg-cinema-card overflow-hidden flex flex-col ${selected ? 'card-selected' : ''}">
                       <div class="relative aspect-[4/3] overflow-hidden bg-cinema-bg">
                         <img src="${proj.image || ASSETS.projector4k}" alt="${escapeHtml(pItem)}" class="w-full h-full object-cover" />
-                        ${selected ? '<span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full gold-gradient text-black text-[11px] font-bold">Selected</span>' : ''}
+                        <span class="absolute top-3 right-3 px-3 py-1 rounded-full text-[11px] font-bold transition-all ${selected ? 'gold-gradient text-black shadow-md' : 'bg-black/75 border border-cinema-gold/60 text-cinema-goldLight'}">${selected ? 'Selected' : 'Select'}</span>
                       </div>
                       <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
                         <div>
@@ -1968,8 +1967,8 @@
                           ${proj.description ? `<p class="text-[11px] text-zinc-400 mt-2 leading-relaxed">${escapeHtml(proj.description)}</p>` : ''}
                         </div>
                         <div class="pt-3 border-t border-cinema-border/70 flex items-center justify-between">
+                          <span class="text-xs text-zinc-400">Price</span>
                           <span class="text-base font-extrabold text-cinema-goldLight">${formatINR(proj.price)}</span>
-                          <span class="text-xs font-semibold ${selected ? 'text-cinema-gold' : 'text-zinc-400'}">${selected ? 'Selected' : 'Select'}</span>
                         </div>
                       </div>
                     </button>
@@ -2032,7 +2031,9 @@
                     class="card-selectable text-left rounded-2xl border border-cinema-border bg-cinema-card overflow-hidden flex flex-col ${selected ? 'card-selected' : ''} ${!compatible ? 'card-disabled' : ''}">
                     <div class="relative aspect-[4/3] overflow-hidden bg-cinema-bg">
                       <img src="${scr.image || ASSETS.projectorScreen}" alt="${scr.label} Screen" class="w-full h-full object-cover" />
-                      ${selected ? '<span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full gold-gradient text-black text-[11px] font-bold">Selected</span>' : ''}
+                      ${compatible
+                        ? `<span class="absolute top-3 right-3 px-3 py-1 rounded-full text-[11px] font-bold transition-all ${selected ? 'gold-gradient text-black shadow-md' : 'bg-black/75 border border-cinema-gold/60 text-cinema-goldLight'}">${selected ? 'Selected' : 'Select'}</span>`
+                        : `<span class="absolute top-3 right-3 px-3 py-1 rounded-full text-[11px] font-bold bg-red-950/90 border border-red-500/50 text-red-300">Unavailable</span>`}
                     </div>
                     <div class="p-4 flex-1 flex flex-col justify-between space-y-2.5">
                       <div>
@@ -2041,8 +2042,8 @@
                         ${!compatible ? `<p class="text-[11px] text-red-400 font-medium mt-2">This screen size is not suitable for your selected theatre room.</p>` : ''}
                       </div>
                       <div class="pt-2 border-t border-cinema-border/70 flex items-center justify-between">
+                        <span class="text-xs text-zinc-400">Price</span>
                         <span class="text-base font-extrabold text-cinema-goldLight">${formatINR(scr.price)}</span>
-                        <span class="text-xs ${compatible ? 'text-zinc-300' : 'text-red-400'}">${compatible ? (selected ? 'Selected' : 'Select') : 'Unavailable'}</span>
                       </div>
                     </div>
                   </button>
@@ -2068,7 +2069,7 @@
                 class="card-selectable text-left rounded-2xl border border-cinema-border bg-cinema-card overflow-hidden flex flex-col ${state.fireTv === 'hd' ? 'card-selected' : ''}">
                 <div class="relative aspect-[4/3] overflow-hidden">
                   <img src="${imgs.fireTvHd || ASSETS.firetvStick}" alt="Amazon Fire TV Stick Full HD" class="w-full h-full object-cover" />
-                  ${state.fireTv === 'hd' ? '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full gold-gradient text-black text-[11px] font-bold">Selected</span>' : ''}
+                  <span class="absolute top-3 right-3 px-3 py-1 rounded-full text-[11px] font-bold transition-all ${state.fireTv === 'hd' ? 'gold-gradient text-black shadow-md' : 'bg-black/75 border border-cinema-gold/60 text-cinema-goldLight'}">${state.fireTv === 'hd' ? 'Selected' : 'Select'}</span>
                 </div>
                 <div class="p-4 flex items-center justify-between">
                   <div>
@@ -2083,7 +2084,7 @@
                 class="card-selectable text-left rounded-2xl border border-cinema-border bg-cinema-card overflow-hidden flex flex-col ${state.fireTv === '4k' ? 'card-selected' : ''}">
                 <div class="relative aspect-[4/3] overflow-hidden">
                   <img src="${imgs.fireTv4k || ASSETS.firetvStick}" alt="Amazon Fire TV Stick 4K" class="w-full h-full object-cover" />
-                  ${state.fireTv === '4k' ? '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full gold-gradient text-black text-[11px] font-bold">Selected</span>' : ''}
+                  <span class="absolute top-3 right-3 px-3 py-1 rounded-full text-[11px] font-bold transition-all ${state.fireTv === '4k' ? 'gold-gradient text-black shadow-md' : 'bg-black/75 border border-cinema-gold/60 text-cinema-goldLight'}">${state.fireTv === '4k' ? 'Selected' : 'Select'}</span>
                 </div>
                 <div class="p-4 flex items-center justify-between">
                   <div>
@@ -2137,7 +2138,7 @@
                         <div>
                           <div class="flex items-start justify-between gap-3">
                             <h3 class="text-base font-bold text-white">${escapeHtml(sItem)}</h3>
-                            ${selected ? '<span class="px-2.5 py-0.5 rounded-full gold-gradient text-black text-[11px] font-bold shrink-0">Selected</span>' : ''}
+                            <span class="px-3 py-1 rounded-full text-[11px] font-bold shrink-0 transition-all ${selected ? 'gold-gradient text-black shadow-md' : 'bg-cinema-bg border border-cinema-gold/60 text-cinema-goldLight'}">${selected ? 'Selected' : 'Select'}</span>
                           </div>
                           <div class="mt-2 text-xs text-cinema-goldLight/90 font-medium leading-relaxed">${escapeHtml(sSpec)}</div>
                           ${sDesc ? `<p class="text-[11px] text-zinc-400 mt-2 leading-relaxed">${escapeHtml(sDesc)}</p>` : ''}
@@ -2217,7 +2218,7 @@
                     class="card-selectable text-left rounded-2xl border border-cinema-border bg-cinema-card overflow-hidden flex flex-col ${selected ? 'card-selected' : ''}">
                     <div class="relative aspect-[4/3] w-full overflow-hidden bg-cinema-bg">
                       <img src="${addon.image || ASSETS.addonBar}" alt="${escapeHtml(addon.item || addon.name)}" class="w-full h-full object-cover" />
-                      ${selected ? '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full gold-gradient text-black text-[11px] font-bold">Selected</span>' : ''}
+                      <span class="absolute top-3 right-3 px-3 py-1 rounded-full text-[11px] font-bold transition-all ${selected ? 'gold-gradient text-black shadow-md' : 'bg-black/75 border border-cinema-gold/60 text-cinema-goldLight'}">${selected ? 'Selected' : 'Select'}</span>
                     </div>
                     <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
                       <div>
@@ -2226,8 +2227,8 @@
                         ${addon.description ? `<p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">${escapeHtml(addon.description)}</p>` : ''}
                       </div>
                       <div class="pt-3 border-t border-cinema-border/70 flex items-center justify-between">
+                        <span class="text-xs text-zinc-400">Price</span>
                         <span class="text-base font-extrabold text-cinema-goldLight">${formatINR(addon.price != null ? addon.price : addon.rate)}</span>
-                        <span class="text-xs font-semibold ${selected ? 'text-cinema-gold' : 'text-zinc-400'}">${selected ? 'Selected' : 'Select'}</span>
                       </div>
                     </div>
                   </button>
@@ -2262,11 +2263,11 @@
               <table class="w-full text-left border-collapse">
                 <thead>
                   <tr class="border-b border-cinema-border bg-cinema-card/70 text-[11px] uppercase tracking-wider text-zinc-400">
-                    <th class="py-3.5 px-5 font-semibold">Item</th>
-                    <th class="py-3.5 px-4 font-semibold">Selected Specification</th>
-                    <th class="py-3.5 px-4 font-semibold">Qty / Area</th>
-                    <th class="py-3.5 px-4 font-semibold text-right">Unit Price</th>
-                    <th class="py-3.5 px-5 font-semibold text-right">Total</th>
+                    <th class="py-3.5 px-4 font-semibold w-[20%]">Item</th>
+                    <th class="py-3.5 px-4 font-semibold w-[44%]">Selected Specification</th>
+                    <th class="py-3.5 px-3 font-semibold w-[12%]">Qty / Area</th>
+                    <th class="py-3.5 px-3 font-semibold text-right w-[12%]">Unit Price</th>
+                    <th class="py-3.5 px-4 font-semibold text-right w-[12%]">Total</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-cinema-border/60 text-xs">
@@ -2274,11 +2275,11 @@
                     <tr><td colspan="5" class="py-6 px-5 text-center text-zinc-400">All optional sections are currently marked as Not required.</td></tr>
                   ` : calc.items.map(item => `
                     <tr class="hover:bg-cinema-card/40 transition-colors">
-                      <td class="py-3.5 px-5 font-semibold text-white whitespace-nowrap">${escapeHtml(item.name)}</td>
-                      <td class="py-3.5 px-4 text-zinc-300 max-w-xs">${escapeHtml(item.spec)}</td>
-                      <td class="py-3.5 px-4 text-zinc-300 whitespace-nowrap">${escapeHtml(item.qtyLabel)}</td>
-                      <td class="py-3.5 px-4 text-zinc-400 text-right whitespace-nowrap">${escapeHtml(item.unitLabel)}</td>
-                      <td class="py-3.5 px-5 font-bold text-cinema-goldLight text-right whitespace-nowrap">${formatINR(item.total)}</td>
+                      <td class="py-3.5 px-4 font-semibold text-white leading-snug align-top">${escapeHtml(item.name)}</td>
+                      <td class="py-3.5 px-4 text-zinc-300 leading-relaxed align-top">${escapeHtml(item.spec)}</td>
+                      <td class="py-3.5 px-3 text-zinc-300 whitespace-nowrap align-top">${escapeHtml(item.qtyLabel)}</td>
+                      <td class="py-3.5 px-3 text-zinc-400 text-right whitespace-nowrap align-top">${escapeHtml(item.unitLabel)}</td>
+                      <td class="py-3.5 px-4 font-bold text-cinema-goldLight text-right whitespace-nowrap align-top">${formatINR(item.total)}</td>
                     </tr>
                   `).join('')}
                 </tbody>
