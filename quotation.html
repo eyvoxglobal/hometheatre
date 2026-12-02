@@ -2407,7 +2407,7 @@
       });
     }
 
-    async function generateQuotationPDF(quoteRecord) {
+    async function generateQuotationPDF(quoteRecord, options = {}) {
       if (!window.jspdf || !window.jspdf.jsPDF) {
         showToast('PDF library is still loading. Please try again in a moment.', 'error');
         return;
@@ -2783,8 +2783,28 @@
       doc.text('Disclaimer: This is an automated quotation estimate and not a final confirmed invoice. Final pricing may vary upon site inspection.', margin, pageH - 22);
 
       const safeName = (quoteRecord.customerName || 'Customer').replace(/[^a-zA-Z0-9]+/g, '_');
-      doc.save(`Eyvox_Global_Quotation_${safeName}.pdf`);
+      const fileName = `Eyvox_Global_Quotation_${safeName}_${quoteRecord.id || 'EST'}.pdf`;
+      if (options && options.returnBlob) {
+        return { blob: doc.output('blob'), fileName };
+      }
+      doc.save(fileName);
       showToast('Quotation PDF downloaded successfully.', 'success');
+      return { fileName };
+    }
+
+    async function uploadPdfToCloudinary(blob, fileName) {
+      const formData = new FormData();
+      formData.append('file', blob, fileName);
+      formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+      const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`, {
+        method: 'POST',
+        body: formData
+      });
+      const data = await res.json();
+      if (res.ok && data.secure_url) {
+        return data.secure_url;
+      }
+      throw new Error((data.error && data.error.message) || 'Cloudinary PDF upload failed');
     }
 
     // =========================================================================
@@ -2923,7 +2943,7 @@
                 </div>
                 <div>
                   <label class="block text-zinc-400 mb-1">Specification *</label>
-                  <input id="admCatSpec" type="text" value="${escapeHtml(editSpecVal)}" placeholder="Enter specification shown on page & PDF" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white" />
+                  <textarea id="admCatSpec" rows="3" placeholder="Enter specification shown on page & PDF (multi-line supported)" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white leading-relaxed">${escapeHtml(editSpecVal)}</textarea>
                 </div>
                 <div>
                   <label class="block text-zinc-400 mb-1">${catMeta.priceLabel}</label>
@@ -4221,18 +4241,59 @@
 
       const waBtn = document.getElementById('whatsappQuoteBtn');
       if (waBtn) {
-        waBtn.addEventListener('click', () => {
+        waBtn.addEventListener('click', async () => {
           if (!validateCustomerDetails()) return;
-          const rec = buildQuoteRecord();
-          const lines = [
-            `Hello Eyvox Global, I built a Home Theatre Quotation (${rec.id}):`,
-            `Name: ${rec.customerName}`,
-            `Phone: ${rec.customerPhone}`,
-            `Location: ${rec.projectLocation}`,
-            `Room: ${formatNum(rec.dims.length)}×${formatNum(rec.dims.width)}×${formatNum(rec.dims.height)} Ft (${formatNum(rec.dims.floorArea)} Sq.Ft)`,
-            `Estimated Total: ${formatINR(rec.grandTotal)}`
-          ].join('\n');
-          window.open(`https://wa.me/919847700955?text=${encodeURIComponent(lines)}`, '_blank', 'noopener');
+          const origHtml = waBtn.innerHTML;
+          waBtn.disabled = true;
+          waBtn.innerHTML = '<span>Preparing PDF &amp; WhatsApp...</span>';
+
+          try {
+            const rec = await saveAndSubmitQuote();
+            let pdfUrl = '';
+            try {
+              const pdfOut = await generateQuotationPDF(rec, { returnBlob: true });
+              if (pdfOut && pdfOut.blob) {
+                pdfUrl = await uploadPdfToCloudinary(pdfOut.blob, pdfOut.fileName);
+                rec.pdfUrl = pdfUrl;
+                saveSubmittedQuotes(submittedQuotes);
+                if (fbDb && rec._docId) {
+                  fbDb.collection('submitted_quotations').doc(rec._docId).update({ pdfUrl }).catch(() => {});
+                }
+              }
+            } catch (pdfErr) {
+              console.warn('Cloudinary PDF upload skipped:', pdfErr);
+              showToast('Could not upload PDF link to Cloudinary — downloading PDF locally & opening WhatsApp.', 'info');
+              try { await generateQuotationPDF(rec); } catch (e) {}
+            }
+
+            const itemLines = rec.items.map((it, idx) =>
+              `${idx + 1}. ${it.name} (${it.qtyLabel}) - ${formatINR(it.total)}`
+            );
+            const lines = [
+              `Hello Eyvox Global, I built a Home Theatre Quotation (${rec.id}):`,
+              ``,
+              `Name: ${rec.customerName}`,
+              `Phone: ${rec.customerPhone}`,
+              `Location: ${rec.projectLocation}`,
+              `Room: ${formatNum(rec.dims.length)}×${formatNum(rec.dims.width)}×${formatNum(rec.dims.height)} Ft (${formatNum(rec.dims.floorArea)} Sq.Ft)`,
+              ``,
+              `Selected Equipment & Items:`,
+              ...(itemLines.length ? itemLines : ['No items selected']),
+              ``,
+              ...(rec.gstEnabled ? [`Subtotal: ${formatINR(rec.subtotal)}`, `GST (${rec.gstPercent}%): ${formatINR(rec.gstAmount)}`] : []),
+              `Estimated Total: ${formatINR(rec.grandTotal)}`,
+              ...(pdfUrl ? [``, `Quotation PDF: ${pdfUrl}`] : [])
+            ].join('\n');
+
+            showToast(pdfUrl ? `Quotation ${rec.id} saved with PDF link! Opening WhatsApp...` : `Quotation ${rec.id} saved! Opening WhatsApp...`, 'success');
+            const waUrl = `https://wa.me/919847700955?text=${encodeURIComponent(lines)}`;
+            const popup = window.open(waUrl, '_blank', 'noopener');
+            if (!popup) window.location.href = waUrl;
+          } finally {
+            waBtn.disabled = false;
+            waBtn.innerHTML = origHtml;
+            if (window.lucide) lucide.createIcons();
+          }
         });
       }
     }
