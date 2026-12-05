@@ -930,7 +930,7 @@
       let width = 8;
       let height = 8;
 
-      if (state.hasRoom === 'no') {
+      if (state.hasRoom === 'no' && state.presetSizeId !== 'custom') {
         const preset = catalog.roomPresets.find(p => p.id === state.presetSizeId) || catalog.roomPresets[0];
         length = preset.length;
         width = preset.width;
@@ -1461,40 +1461,80 @@
       const dims = calc.dims;
       const r = catalog.rates;
 
+      const unitLabelTop = state.dimensionUnit === 'cm' ? 'CM' : 'Feet';
       const noRoomSection = `
         <div class="space-y-5">
           <div>
             <h3 class="text-base font-bold text-white mb-3">Select Your Theatre Size</h3>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
               ${catalog.roomPresets.map(p => {
                 const selected = state.presetSizeId === p.id;
                 const area = p.length * p.width;
                 return `
                   <button type="button" data-action="select-preset" data-id="${p.id}"
-                    class="card-selectable text-left p-4 rounded-xl border border-cinema-border bg-cinema-card ${selected ? 'card-selected' : ''}">
+                    class="card-selectable text-left p-3.5 rounded-xl border border-cinema-border bg-cinema-card ${selected ? 'card-selected' : ''}">
                     <div class="text-sm font-bold text-white">${p.label}</div>
                     <div class="text-xs text-cinema-goldLight mt-1 font-medium">${area} Sq. Ft.</div>
-                    <div class="text-[11px] text-zinc-400 mt-0.5">Structure: ${formatINR(area * r.roomStructurePerSqFt)}</div>
+                    <div class="text-[11px] text-zinc-400 mt-0.5">${formatINR(area * r.roomStructurePerSqFt)}</div>
                   </button>
                 `;
               }).join('')}
+              <button type="button" data-action="select-preset" data-id="custom"
+                class="card-selectable text-left p-3.5 rounded-xl border border-cinema-border bg-cinema-card ${state.presetSizeId === 'custom' ? 'card-selected' : ''}">
+                <div class="text-sm font-bold text-white">Custom Size</div>
+                <div class="text-xs text-cinema-goldLight mt-1 font-medium">Enter Feet / CM</div>
+                <div class="text-[11px] text-zinc-400 mt-0.5">Any dimension</div>
+              </button>
             </div>
           </div>
 
-          <!-- Room Height Option -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="p-4 rounded-xl border border-cinema-border bg-cinema-card">
-              <label for="presetHeightInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">Room Height (${state.dimensionUnit === 'cm' ? 'CM' : 'Feet'})</label>
-              <input id="presetHeightInput" type="number" step="${state.dimensionUnit === 'cm' ? '1' : '0.5'}" min="${state.dimensionUnit === 'cm' ? '210' : '7'}" max="${state.dimensionUnit === 'cm' ? '610' : '20'}" value="${state.roomHeight}"
-                class="w-full px-4 py-2.5 rounded-lg bg-cinema-bg border border-cinema-border text-2xl font-bold tracking-wide text-white focus:outline-none focus:border-cinema-gold" />
-              <p class="text-[11px] text-zinc-500 mt-1.5">Default height is 8 Feet (244 CM). Wall area is calculated in Sq. Ft.</p>
+          <!-- Enter Your Room Dimensions (Feet / CM) — Same as Existing Room -->
+          <div class="p-5 rounded-2xl border border-cinema-border bg-cinema-card space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base font-bold text-white">Enter Your Room Dimensions (${unitLabelTop})</h3>
+                <span class="text-xs text-zinc-400">Pick a preset above or type your own dimensions · Areas converted &amp; shown in Sq. Ft.</span>
+              </div>
+              <div class="inline-flex rounded-xl border border-cinema-border bg-cinema-bg p-1 self-start sm:self-auto">
+                <button type="button" data-action="set-unit" data-val="ft"
+                  class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${state.dimensionUnit === 'ft' ? 'gold-gradient text-black' : 'text-zinc-400 hover:text-white'}">
+                  Feet
+                </button>
+                <button type="button" data-action="set-unit" data-val="cm"
+                  class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${state.dimensionUnit === 'cm' ? 'gold-gradient text-black' : 'text-zinc-400 hover:text-white'}">
+                  CM
+                </button>
+              </div>
             </div>
-            <div class="p-4 rounded-xl border border-cinema-gold/30 bg-cinema-gold/5 flex flex-col justify-center">
-              <div class="text-xs uppercase tracking-wider text-cinema-goldLight font-semibold">Home Theatre Room Structure</div>
-              <p class="text-xs text-zinc-300 mt-1">Construction of a dedicated Roof Top Theatre room.</p>
-              <div class="mt-2 flex items-baseline justify-between text-xs">
-                <span class="text-zinc-400">${formatNum(dims.floorArea)} Sq. Ft. × ${formatINR(r.roomStructurePerSqFt)}/sq.ft</span>
-                <span class="text-base font-bold text-white">${formatINR(dims.floorArea * r.roomStructurePerSqFt)}</span>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="customLengthInput" class="block text-xs font-semibold text-zinc-400 mb-1.5">Room Length (${unitLabelTop})</label>
+                <input id="customLengthInput" type="number" step="${state.dimensionUnit === 'cm' ? '1' : '0.1'}" min="${state.dimensionUnit === 'cm' ? '180' : '6'}" max="${state.dimensionUnit === 'cm' ? '3000' : '100'}" value="${state.customLength}"
+                  class="w-full px-4 py-3 rounded-xl bg-cinema-bg border border-cinema-border text-2xl font-bold tracking-wide text-white focus:outline-none focus:border-cinema-gold" placeholder="${state.dimensionUnit === 'cm' ? 'e.g. 427' : 'e.g. 14'}" />
+              </div>
+              <div>
+                <label for="customWidthInput" class="block text-xs font-semibold text-zinc-400 mb-1.5">Room Width (${unitLabelTop})</label>
+                <input id="customWidthInput" type="number" step="${state.dimensionUnit === 'cm' ? '1' : '0.1'}" min="${state.dimensionUnit === 'cm' ? '180' : '6'}" max="${state.dimensionUnit === 'cm' ? '3000' : '100'}" value="${state.customWidth}"
+                  class="w-full px-4 py-3 rounded-xl bg-cinema-bg border border-cinema-border text-2xl font-bold tracking-wide text-white focus:outline-none focus:border-cinema-gold" placeholder="${state.dimensionUnit === 'cm' ? 'e.g. 244' : 'e.g. 8'}" />
+              </div>
+              <div>
+                <label for="customHeightInput" class="block text-xs font-semibold text-zinc-400 mb-1.5">Room Height (${unitLabelTop})</label>
+                <input id="customHeightInput" type="number" step="${state.dimensionUnit === 'cm' ? '1' : '0.1'}" min="${state.dimensionUnit === 'cm' ? '210' : '7'}" max="${state.dimensionUnit === 'cm' ? '760' : '25'}" value="${state.roomHeight}"
+                  class="w-full px-4 py-3 rounded-xl bg-cinema-bg border border-cinema-border text-2xl font-bold tracking-wide text-white focus:outline-none focus:border-cinema-gold" placeholder="${state.dimensionUnit === 'cm' ? 'e.g. 244' : 'Default 8'}" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+              <div class="p-3.5 rounded-xl bg-cinema-bg border border-cinema-border/80">
+                <div class="text-[11px] uppercase tracking-wider text-zinc-400">Calculated Floor Area</div>
+                <div class="text-xl font-extrabold text-cinema-goldLight mt-0.5">${formatNum(dims.floorArea)} Sq. Ft.</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-cinema-bg border border-cinema-border/80">
+                <div class="text-[11px] uppercase tracking-wider text-zinc-400">Calculated Wall Area</div>
+                <div class="text-xl font-extrabold text-white mt-0.5">${formatNum(dims.wallArea)} Sq. Ft.</div>
+              </div>
+              <div class="p-3.5 rounded-xl border border-cinema-gold/30 bg-cinema-gold/5">
+                <div class="text-[11px] uppercase tracking-wider text-cinema-goldLight font-semibold">Room Structure (${formatINR(r.roomStructurePerSqFt)}/sq.ft)</div>
+                <div class="text-xl font-extrabold text-white mt-0.5">${formatINR(dims.floorArea * r.roomStructurePerSqFt)}</div>
               </div>
             </div>
           </div>
@@ -3982,7 +4022,7 @@
 
     function validateBeforeNext(targetStep) {
       const nextStep = targetStep || Math.min(8, state.currentStep + 1);
-      if (state.currentStep === 1 && state.hasRoom === 'yes') {
+      if (state.currentStep === 1 && (state.hasRoom === 'yes' || state.presetSizeId === 'custom')) {
         const dims = getRoomDimensions();
         if (!dims.length || dims.length < 5.9 || !dims.width || dims.width < 5.9 || !dims.height || dims.height < 6.8) {
           showToast(state.dimensionUnit === 'cm'
@@ -4029,7 +4069,16 @@
             }
             state.dimensionUnit = val;
           }
-          else if (act === 'select-preset') { state.presetSizeId = id; }
+          else if (act === 'select-preset') {
+            state.presetSizeId = id;
+            if (id !== 'custom') {
+              const p = catalog.roomPresets.find(x => x.id === id);
+              if (p) {
+                state.customLength = state.dimensionUnit === 'cm' ? Math.round(p.length * CM_PER_FOOT) : p.length;
+                state.customWidth = state.dimensionUnit === 'cm' ? Math.round(p.width * CM_PER_FOOT) : p.width;
+              }
+            }
+          }
           else if (act === 'set-roof') { state.roofAvailable = val; }
           else if (act === 'set-wall') { state.wallAcoustic = val; }
           else if (act === 'set-ceiling') { state.ceilingType = val; }
@@ -4061,26 +4110,20 @@
         });
       });
 
-      const presetHeight = document.getElementById('presetHeightInput');
-      if (presetHeight) {
-        presetHeight.addEventListener('change', () => {
-          const v = Number(presetHeight.value);
-          if (state.dimensionUnit === 'cm') {
-            state.roomHeight = Math.max(210, Math.min(760, v || 244));
-          } else {
-            state.roomHeight = Math.max(7, Math.min(25, v || 8));
-          }
-          renderAll();
-        });
-      }
       ['customLengthInput', 'customWidthInput', 'customHeightInput'].forEach(elId => {
         const el = document.getElementById(elId);
         if (!el) return;
         el.addEventListener('change', () => {
           const v = Number(el.value);
           const isCm = state.dimensionUnit === 'cm';
-          if (elId === 'customLengthInput') state.customLength = v > 0 ? v : (isCm ? 427 : 14);
-          if (elId === 'customWidthInput') state.customWidth = v > 0 ? v : (isCm ? 244 : 8);
+          if (elId === 'customLengthInput') {
+            state.customLength = v > 0 ? v : (isCm ? 427 : 14);
+            if (state.hasRoom === 'no') state.presetSizeId = 'custom';
+          }
+          if (elId === 'customWidthInput') {
+            state.customWidth = v > 0 ? v : (isCm ? 244 : 8);
+            if (state.hasRoom === 'no') state.presetSizeId = 'custom';
+          }
           if (elId === 'customHeightInput') state.roomHeight = v > 0 ? v : (isCm ? 244 : 8);
           renderAll();
         });
