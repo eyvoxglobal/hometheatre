@@ -207,6 +207,7 @@
 
     <!-- Admin Tabs -->
     <div class="flex flex-wrap gap-2 mt-6 border-b border-cinema-border pb-4" id="adminTabs">
+      <button type="button" data-admin-tab="room" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">Room Details</button>
       <button type="button" data-admin-tab="acoustics" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">Acoustics</button>
       <button type="button" data-admin-tab="interior" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">Interior</button>
       <button type="button" data-admin-tab="seating" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">Seating</button>
@@ -482,6 +483,24 @@
           { id: '18x10', label: '18 × 10 Feet', length: 18, width: 10 },
           { id: '20x12', label: '20 × 12 Feet', length: 20, width: 12 }
         ],
+        roomStructures: [
+          {
+            id: 'struct_vboard',
+            item: 'Theatre Structure with Iron Pipe Base Frame & 7mm Vboard',
+            specification: 'Theatre Structure with iron pipe base frame and 7mm Vboard',
+            price: 650,
+            description: 'Sturdy iron pipe base frame structure finished with 7mm Vboard wall panels.',
+            image: ''
+          },
+          {
+            id: 'struct_cement',
+            item: 'Theatre Structure with Iron Pipe Base Frame & 2 Inch Thick Wall Panel',
+            specification: 'Theatre Structure with iron pipe base frame and 2 inch thick wall panel (solid Cement)',
+            price: 800,
+            description: 'Heavy-duty iron pipe base frame with 2-inch thick solid cement wall panels for superior acoustic isolation.',
+            image: ''
+          }
+        ],
         acoustics: [
           {
             id: 'fabric',
@@ -658,7 +677,7 @@
       };
     }
 
-    const STORAGE_CATALOG_KEY = 'eyvox_ht_catalog_v5';
+    const STORAGE_CATALOG_KEY = 'eyvox_ht_catalog_v6';
     const STORAGE_QUOTES_KEY = 'eyvox_ht_quotes_v1';
 
     function loadCatalog() {
@@ -673,6 +692,7 @@
             if (!Array.isArray(parsed.acoustics)) parsed.acoustics = def.acoustics;
             if (!Array.isArray(parsed.interior)) parsed.interior = def.interior;
             if (!Array.isArray(parsed.addons)) parsed.addons = def.addons;
+            if (!Array.isArray(parsed.roomStructures)) parsed.roomStructures = def.roomStructures;
             return parsed;
           }
         }
@@ -709,6 +729,7 @@
             if (!Array.isArray(remote.addons)) remote.addons = def.addons;
             if (!Array.isArray(remote.acoustics)) remote.acoustics = def.acoustics;
             if (!Array.isArray(remote.interior)) remote.interior = def.interior;
+            if (!Array.isArray(remote.roomStructures)) remote.roomStructures = def.roomStructures;
             catalog = remote;
             try { localStorage.setItem(STORAGE_CATALOG_KEY, JSON.stringify(catalog)); } catch (e) {}
             if (state.projectorId && state.projectorId !== 'none' && !catalog.projectors.some(p => p.id === state.projectorId)) {
@@ -822,6 +843,7 @@
         hasRoom: 'yes', // 'yes' | 'no'
         dimensionUnit: 'ft', // 'ft' | 'cm'
         presetSizeId: '14x8',
+        roomStructureId: 'struct_vboard',
         roofAvailable: 'yes', // 'yes' | 'no'
         customLength: 14,
         customWidth: 8,
@@ -1058,17 +1080,22 @@
 
       // 1. Room Structure & Roof (only when hasRoom === 'no')
       if (state.hasRoom === 'no') {
-        const tRoom = getT('room_structure', 'Home Theatre Room Structure', 'Roof Top Theatre room construction');
+        const structList = catalog.roomStructures || [];
+        const selStruct = structList.find(st => st.id === state.roomStructureId) || structList[0];
+        const structRate = selStruct ? Math.max(0, Number(selStruct.price) || 0) : r.roomStructurePerSqFt;
+        const structName = selStruct ? selStruct.item : 'Home Theatre Room Structure';
+        const structSpec = selStruct ? (selStruct.specification || selStruct.description || '') : 'Roof Top Theatre room construction';
+        const structImg = (selStruct && selStruct.image) ? selStruct.image : (imgs.roomStructure || '');
         items.push({
           key: 'room_structure',
-          name: tRoom.name,
-          image: imgs.roomStructure || '',
+          name: structName,
+          image: structImg,
           iconType: 'room',
-          spec: `${tRoom.spec} (${formatNum(dims.length)} × ${formatNum(dims.width)} Ft)`,
+          spec: `${structSpec} (${formatNum(dims.length)} × ${formatNum(dims.width)} Ft)`,
           qtyLabel: `${formatNum(dims.floorArea)} Sq. Ft.`,
-          unitPrice: r.roomStructurePerSqFt,
-          unitLabel: `${formatINR(r.roomStructurePerSqFt)} / Sq. Ft.`,
-          total: Math.round(dims.floorArea * r.roomStructurePerSqFt)
+          unitPrice: structRate,
+          unitLabel: `${formatINR(structRate)} / Sq. Ft.`,
+          total: Math.round(dims.floorArea * structRate)
         });
 
         if (state.roofAvailable === 'no') {
@@ -1462,8 +1489,55 @@
       const r = catalog.rates;
 
       const unitLabelTop = state.dimensionUnit === 'cm' ? 'CM' : 'Feet';
+      const structList = catalog.roomStructures || [];
+      const activeStruct = structList.find(st => st.id === state.roomStructureId) || structList[0];
+      const activeStructRate = activeStruct ? Math.max(0, Number(activeStruct.price) || 0) : r.roomStructurePerSqFt;
+
       const noRoomSection = `
         <div class="space-y-5">
+          <!-- Roof Top Theatre Structure Type Selection (Admin Managed) -->
+          <div>
+            <h3 class="text-base font-bold text-white mb-3">Select Your Roof Top Theatre Structure</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${structList.map(st => {
+                const selected = activeStruct && activeStruct.id === st.id;
+                const stRate = Math.max(0, Number(st.price) || 0);
+                const stTotal = Math.round(dims.floorArea * stRate);
+                return `
+                  <button type="button" data-action="set-room-structure" data-id="${st.id}"
+                    class="card-selectable text-left rounded-2xl border border-cinema-border bg-cinema-card overflow-hidden flex flex-col ${selected ? 'card-selected' : ''}">
+                    ${st.image ? `
+                      <div class="relative aspect-[4/3] w-full overflow-hidden bg-cinema-bg">
+                        <img src="${st.image}" alt="${escapeHtml(st.item)}" class="w-full h-full object-cover" />
+                        <span class="absolute top-3 right-3 px-3 py-1 rounded-full text-[11px] font-bold transition-all ${selected ? 'gold-gradient text-black shadow-md' : 'bg-black/75 border border-cinema-gold/60 text-cinema-goldLight'}">${selected ? 'Selected' : 'Select'}</span>
+                      </div>
+                    ` : ''}
+                    <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+                      <div class="flex items-start justify-between gap-3">
+                        <div>
+                          <h4 class="text-sm font-bold text-white leading-snug">${escapeHtml(st.item)}</h4>
+                          <p class="text-xs text-cinema-goldLight/90 font-medium mt-1 leading-relaxed">${escapeHtml(st.specification || '')}</p>
+                          ${st.description ? `<p class="text-[11px] text-zinc-400 mt-1.5 leading-relaxed">${escapeHtml(st.description)}</p>` : ''}
+                        </div>
+                        ${!st.image ? `<span class="px-3 py-1 rounded-full text-[11px] font-bold shrink-0 transition-all ${selected ? 'gold-gradient text-black shadow-md' : 'bg-cinema-bg border border-cinema-gold/60 text-cinema-goldLight'}">${selected ? 'Selected' : 'Select'}</span>` : ''}
+                      </div>
+                      <div class="pt-3 border-t border-cinema-border/70 flex items-end justify-between">
+                        <div>
+                          <div class="text-[11px] text-zinc-400">Rate</div>
+                          <div class="text-sm font-semibold text-zinc-200">${formatINR(stRate)} / Sq. Ft.</div>
+                        </div>
+                        <div class="text-right">
+                          <div class="text-[11px] text-zinc-400">${formatNum(dims.floorArea)} Sq. Ft. Total</div>
+                          <div class="text-lg font-extrabold text-cinema-goldLight">${formatINR(stTotal)}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
           <div>
             <h3 class="text-base font-bold text-white mb-3">Select Your Theatre Size</h3>
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
@@ -1475,7 +1549,7 @@
                     class="card-selectable text-left p-3.5 rounded-xl border border-cinema-border bg-cinema-card ${selected ? 'card-selected' : ''}">
                     <div class="text-sm font-bold text-white">${p.label}</div>
                     <div class="text-xs text-cinema-goldLight mt-1 font-medium">${area} Sq. Ft.</div>
-                    <div class="text-[11px] text-zinc-400 mt-0.5">${formatINR(area * r.roomStructurePerSqFt)}</div>
+                    <div class="text-[11px] text-zinc-400 mt-0.5">${formatINR(area * activeStructRate)}</div>
                   </button>
                 `;
               }).join('')}
@@ -1533,8 +1607,8 @@
                 <div class="text-xl font-extrabold text-white mt-0.5">${formatNum(dims.wallArea)} Sq. Ft.</div>
               </div>
               <div class="p-3.5 rounded-xl border border-cinema-gold/30 bg-cinema-gold/5">
-                <div class="text-[11px] uppercase tracking-wider text-cinema-goldLight font-semibold">Room Structure (${formatINR(r.roomStructurePerSqFt)}/sq.ft)</div>
-                <div class="text-xl font-extrabold text-white mt-0.5">${formatINR(dims.floorArea * r.roomStructurePerSqFt)}</div>
+                <div class="text-[11px] uppercase tracking-wider text-cinema-goldLight font-semibold">Room Structure (${formatINR(activeStructRate)}/sq.ft)</div>
+                <div class="text-xl font-extrabold text-white mt-0.5">${formatINR(dims.floorArea * activeStructRate)}</div>
               </div>
             </div>
           </div>
@@ -1640,7 +1714,7 @@
                   ${state.hasRoom === 'no' ? '<span class="w-2 h-2 rounded-full bg-black"></span>' : ''}
                 </span>
               </div>
-              <p class="text-xs text-zinc-400 mt-1.5">Choose from standard theatre sizes with dedicated room structure (${formatINR(r.roomStructurePerSqFt)}/sq.ft) &amp; optional roof.</p>
+              <p class="text-xs text-zinc-400 mt-1.5">Choose from Vboard or 2-inch Solid Cement wall panel structure, preset or custom size &amp; optional roof.</p>
             </button>
           </div>
 
@@ -2880,6 +2954,14 @@
       const container = document.getElementById('adminTabContent');
 
       const CATEGORY_META = {
+        room: {
+          arrayKey: 'roomStructures',
+          title: 'Room Details',
+          singular: 'Roof Top Theatre Structure',
+          priceLabel: 'Price per Sq. Ft. (INR) *',
+          priceUnit: '/ Sq. Ft.',
+          fallbackImg: ASSETS.fabricWall
+        },
         acoustics: {
           arrayKey: 'acoustics',
           title: 'Acoustics',
@@ -3250,6 +3332,7 @@
 
     function bindAdminEvents() {
       const TAB_TO_KEY = {
+        room: 'roomStructures',
         acoustics: 'acoustics',
         interior: 'interior',
         seating: 'seats',
@@ -3258,6 +3341,7 @@
         addons: 'addons'
       };
       const TAB_FALLBACK_IMG = {
+        room: '',
         acoustics: ASSETS.fabricWall,
         interior: ASSETS.gypsumCeiling,
         seating: ASSETS.seatPushback,
@@ -3376,6 +3460,7 @@
           } else if (act === 'delete') {
             catalog[arrayKey] = list.filter(x => x.id !== id);
             if (state.editingCatId === id) state.editingCatId = null;
+            if (arrayKey === 'roomStructures' && state.roomStructureId === id) state.roomStructureId = (catalog.roomStructures[0] ? catalog.roomStructures[0].id : null);
             if (arrayKey === 'acoustics' && state.wallAcoustic === id) state.wallAcoustic = null;
             if (arrayKey === 'interior') {
               if (state.ceilingType === id) state.ceilingType = null;
@@ -4057,6 +4142,7 @@
           const id = btn.dataset.id;
 
           if (act === 'set-has-room') { state.hasRoom = val; }
+          else if (act === 'set-room-structure') { state.roomStructureId = id; }
           else if (act === 'set-unit' && val !== state.dimensionUnit) {
             if (val === 'cm') {
               state.customLength = Math.round((Number(state.customLength) || 14) * CM_PER_FOOT);
