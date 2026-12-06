@@ -3948,6 +3948,12 @@
         if (el) el.addEventListener('input', updateRoomDims);
       });
 
+      const parseLeadingNumber = (val) => {
+        const cleaned = String(val || '').replace(/₹|Rs\.?|,/gi, '').trim();
+        const match = cleaned.match(/^([0-9]+(?:\.[0-9]+)?)/);
+        return match ? parseFloat(match[1]) : NaN;
+      };
+
       document.querySelectorAll('[data-eq-field]').forEach(inp => {
         inp.addEventListener('input', () => {
           const i = Number(inp.dataset.eqIdx);
@@ -3958,6 +3964,17 @@
             recalcDraftQuoteTotals();
           } else {
             draftEditQuote.items[i][f] = inp.value;
+            if (f === 'unitLabel' || f === 'qtyLabel') {
+              const rateNum = parseLeadingNumber(draftEditQuote.items[i].unitLabel);
+              const qtyNum = parseLeadingNumber(draftEditQuote.items[i].qtyLabel);
+              if (!Number.isNaN(rateNum) && !Number.isNaN(qtyNum)) {
+                const computedAmt = Math.max(0, Math.round(rateNum * qtyNum));
+                draftEditQuote.items[i].total = computedAmt;
+                const amtInput = document.querySelector(`[data-eq-field="total"][data-eq-idx="${i}"]`);
+                if (amtInput) amtInput.value = String(computedAmt);
+                recalcDraftQuoteTotals();
+              }
+            }
           }
         });
       });
