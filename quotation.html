@@ -267,7 +267,7 @@
 
   <!-- Admin Quote Detail Modal -->
   <div id="quoteDetailModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-3xl max-h-[88vh] rounded-2xl border border-cinema-gold/40 bg-cinema-surface flex flex-col overflow-hidden shadow-2xl">
+    <div class="w-full max-w-5xl max-h-[90vh] rounded-2xl border border-cinema-gold/40 bg-cinema-surface flex flex-col overflow-hidden shadow-2xl">
       <div class="px-6 py-4 border-b border-cinema-border flex items-center justify-between bg-cinema-card">
         <div>
           <h3 id="modalQuoteTitle" class="text-base font-bold text-white">Quotation Details</h3>
@@ -3246,10 +3246,21 @@
           </div>
         `;
       } else if (state.adminTab === 'quotes') {
-        container.innerHTML = submittedQuotes.length === 0 ? `
+        const quotesTopBar = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-white">Submitted Quotations</h3>
+              <p class="text-xs text-zinc-400 mt-0.5">Add new quotations manually or edit any submitted quotation's details, items, images, order, and discount.</p>
+            </div>
+            <button type="button" id="adminAddNewQuoteBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl gold-gradient text-black text-xs font-bold self-start sm:self-auto shadow-md shadow-cinema-gold/20">
+              + Add New Quotation
+            </button>
+          </div>
+        `;
+        container.innerHTML = quotesTopBar + (submittedQuotes.length === 0 ? `
           <div class="rounded-2xl border border-dashed border-cinema-border bg-cinema-surface p-10 text-center space-y-2">
             <div class="text-sm font-semibold text-white">No Customer Quotations Submitted Yet</div>
-            <p class="text-xs text-zinc-400">When customers submit a quotation from Step 7, their full room details, selected equipment, and downloadable PDF appear here.</p>
+            <p class="text-xs text-zinc-400">Click "+ Add New Quotation" above to create one manually, or customer submissions from Step 8 will appear here.</p>
           </div>
         ` : `
           <div class="rounded-2xl border border-cinema-border bg-cinema-surface overflow-x-auto">
@@ -3295,7 +3306,7 @@
               </tbody>
             </table>
           </div>
-        `;
+        `);
       } else if (state.adminTab === 'config') {
         container.innerHTML = `
           <div class="rounded-2xl border border-cinema-border bg-cinema-surface p-6 space-y-4 max-w-2xl">
@@ -3623,6 +3634,44 @@
         });
       });
 
+      const addNewQuoteBtn = document.getElementById('adminAddNewQuoteBtn');
+      if (addNewQuoteBtn) {
+        addNewQuoteBtn.addEventListener('click', () => {
+          const newQ = {
+            id: 'EYV-' + Date.now().toString().slice(-6),
+            date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+            status: 'New',
+            customerName: '',
+            customerPhone: '',
+            customerEmail: '',
+            projectLocation: '',
+            hasRoom: 'yes',
+            dims: { length: 14, width: 8, height: 8, floorArea: 112, wallArea: 352 },
+            items: [
+              {
+                key: 'item_' + Date.now(),
+                name: '',
+                image: '',
+                iconType: 'install',
+                spec: '',
+                unitLabel: '',
+                qtyLabel: '1 Pc',
+                total: 0
+              }
+            ],
+            subtotal: 0,
+            discount: 0,
+            gstEnabled: !!(catalog.rates && catalog.rates.gstEnabled),
+            gstPercent: (catalog.rates && catalog.rates.gstPercent) || 18,
+            gstAmount: 0,
+            grandTotal: 0,
+            createdAt: Date.now(),
+            _isNewManual: true
+          };
+          openQuoteDetailModal(newQ);
+        });
+      }
+
       document.querySelectorAll('[data-quote-status]').forEach(sel => {
         sel.addEventListener('change', () => {
           const q = submittedQuotes.find(item => item.id === sel.dataset.quoteStatus);
@@ -3704,66 +3753,161 @@
       const subEl = document.getElementById('editQuoteSubtotal');
       const discEl = document.getElementById('editQuoteDiscountSummary');
       const totEl = document.getElementById('editQuoteGrandTotal');
+      const gstAmtEl = document.getElementById('eqGstAmt');
       if (subEl) subEl.textContent = formatINR(draftEditQuote.subtotal);
       if (discEl) discEl.textContent = '- ' + formatINR(draftEditQuote.discount);
+      if (gstAmtEl) gstAmtEl.textContent = formatINR(draftEditQuote.gstAmount);
       if (totEl) totEl.textContent = formatINR(draftEditQuote.grandTotal);
     }
 
     function renderEditQuoteModalBody() {
       const q = draftEditQuote;
-      document.getElementById('modalQuoteTitle').textContent = `View & Edit Quotation ${q.id}`;
+      if (!q.dims) q.dims = { length: 14, width: 8, height: 8, floorArea: 112, wallArea: 352 };
+      document.getElementById('modalQuoteTitle').textContent = q._isNewManual
+        ? `Add New Quotation (${q.id})`
+        : `View & Edit Quotation ${q.id}`;
       document.getElementById('modalQuoteMeta').textContent = `${q.date} · Room: ${formatNum(q.dims.length)}×${formatNum(q.dims.width)}×${formatNum(q.dims.height)} Ft (${formatNum(q.dims.floorArea)} Sq. Ft.)`;
       document.getElementById('modalSaveQuoteBtn').classList.remove('hidden');
 
       document.getElementById('modalQuoteBody').innerHTML = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <div>
-            <label class="block text-zinc-400 mb-1">Customer Name</label>
-            <input type="text" id="eqName" value="${escapeHtml(q.customerName || '')}" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white" />
+        <!-- Customer & Project Details -->
+        <div class="p-4 rounded-xl border border-cinema-border bg-cinema-card/40 space-y-3 text-xs">
+          <div class="text-xs font-bold uppercase tracking-wider text-cinema-goldLight">Customer &amp; Quotation Details</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-zinc-400 mb-1">Customer Name *</label>
+              <input type="text" id="eqName" value="${escapeHtml(q.customerName || '')}" placeholder="Customer full name" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white" />
+            </div>
+            <div>
+              <label class="block text-zinc-400 mb-1">Phone Number *</label>
+              <input type="text" id="eqPhone" value="${escapeHtml(q.customerPhone || '')}" placeholder="+91 98XXXXXXXX" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white" />
+            </div>
+            <div>
+              <label class="block text-zinc-400 mb-1">Email Address</label>
+              <input type="email" id="eqEmail" value="${escapeHtml(q.customerEmail || '')}" placeholder="Optional" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white" />
+            </div>
+            <div>
+              <label class="block text-zinc-400 mb-1">Project Location *</label>
+              <input type="text" id="eqLocation" value="${escapeHtml(q.projectLocation || '')}" placeholder="City / District" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white" />
+            </div>
+            <div>
+              <label class="block text-zinc-400 mb-1">Quotation Date</label>
+              <input type="text" id="eqDate" value="${escapeHtml(q.date || '')}" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white" />
+            </div>
+            <div>
+              <label class="block text-zinc-400 mb-1">Status</label>
+              <select id="eqStatus" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white">
+                ${['New', 'Reviewed', 'Sent', 'Confirmed'].map(st => `<option value="${st}" ${q.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+            </div>
           </div>
-          <div>
-            <label class="block text-zinc-400 mb-1">Phone Number</label>
-            <input type="text" id="eqPhone" value="${escapeHtml(q.customerPhone || '')}" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white" />
-          </div>
-          <div>
-            <label class="block text-zinc-400 mb-1">Email Address</label>
-            <input type="email" id="eqEmail" value="${escapeHtml(q.customerEmail || '')}" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white" />
-          </div>
-          <div>
-            <label class="block text-zinc-400 mb-1">Project Location</label>
-            <input type="text" id="eqLocation" value="${escapeHtml(q.projectLocation || '')}" class="w-full px-3 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white" />
+
+          <!-- Room Dimensions -->
+          <div class="pt-3 border-t border-cinema-border/60 grid grid-cols-2 sm:grid-cols-5 gap-3 items-end">
+            <div>
+              <label class="block text-zinc-400 mb-1">Room Type</label>
+              <select id="eqRoomType" class="w-full px-2.5 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white">
+                <option value="yes" ${q.hasRoom === 'yes' ? 'selected' : ''}>Existing Room</option>
+                <option value="no" ${q.hasRoom === 'no' ? 'selected' : ''}>Roof Top Theatre</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-zinc-400 mb-1">Length (Ft)</label>
+              <input type="number" step="0.1" min="1" id="eqRoomL" value="${q.dims.length}" class="w-full px-2.5 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white font-semibold" />
+            </div>
+            <div>
+              <label class="block text-zinc-400 mb-1">Width (Ft)</label>
+              <input type="number" step="0.1" min="1" id="eqRoomW" value="${q.dims.width}" class="w-full px-2.5 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white font-semibold" />
+            </div>
+            <div>
+              <label class="block text-zinc-400 mb-1">Height (Ft)</label>
+              <input type="number" step="0.1" min="1" id="eqRoomH" value="${q.dims.height}" class="w-full px-2.5 py-2 rounded-lg bg-cinema-bg border border-cinema-border text-white font-semibold" />
+            </div>
+            <div class="p-2 rounded-lg bg-cinema-bg border border-cinema-border/70 text-[11px] text-zinc-300">
+              <div>Floor: <strong id="eqFloorReadout" class="text-cinema-goldLight">${formatNum(q.dims.floorArea)} Sq.Ft</strong></div>
+              <div>Wall: <strong id="eqWallReadout" class="text-white">${formatNum(q.dims.wallArea)} Sq.Ft</strong></div>
+            </div>
           </div>
         </div>
 
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-cinema-goldLight">Quotation Line Items</h4>
-            <button type="button" id="eqAddItemBtn" class="px-2.5 py-1 rounded-lg border border-cinema-gold/50 bg-cinema-gold/10 text-cinema-goldLight text-[11px] font-semibold">+ Add Custom Item</button>
+        <!-- Editable & Reorderable Line Items -->
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-cinema-goldLight">Quotation Items (Edit, Upload Image &amp; Re-order)</h4>
+            <button type="button" id="eqAddItemBtn" class="px-3 py-1.5 rounded-lg gold-gradient text-black text-xs font-bold">+ Add Item</button>
           </div>
-          <div class="space-y-2">
+          <div class="space-y-3">
             ${q.items.map((it, idx) => `
-              <div class="p-3 rounded-xl border border-cinema-border bg-cinema-card/60 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center text-xs">
-                <input type="text" data-eq-field="name" data-eq-idx="${idx}" value="${escapeHtml(it.name)}" placeholder="Item" class="sm:col-span-3 px-2.5 py-1.5 rounded bg-cinema-bg border border-cinema-border text-white font-semibold" />
-                <input type="text" data-eq-field="spec" data-eq-idx="${idx}" value="${escapeHtml(it.spec)}" placeholder="Specification" class="sm:col-span-4 px-2.5 py-1.5 rounded bg-cinema-bg border border-cinema-border text-zinc-200" />
-                <input type="text" data-eq-field="qtyLabel" data-eq-idx="${idx}" value="${escapeHtml(it.qtyLabel)}" placeholder="Qty/Area" class="sm:col-span-2 px-2.5 py-1.5 rounded bg-cinema-bg border border-cinema-border text-zinc-200" />
-                <input type="number" min="0" data-eq-field="total" data-eq-idx="${idx}" value="${Math.round(Number(it.total) || 0)}" placeholder="Amount" class="sm:col-span-2 px-2.5 py-1.5 rounded bg-cinema-bg border border-cinema-border text-cinema-goldLight font-bold text-right" />
-                <button type="button" data-eq-remove="${idx}" class="sm:col-span-1 px-2 py-1.5 rounded border border-red-500/40 text-red-400 hover:bg-red-950/50 text-center">✕</button>
+              <div class="p-3.5 rounded-xl border border-cinema-border bg-cinema-card/70 space-y-3 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-cinema-border/60">
+                  <div class="flex items-center gap-3">
+                    ${it.image
+                      ? `<img src="${it.image}" alt="${escapeHtml(it.name)}" class="w-16 h-12 rounded-lg object-cover border border-cinema-border shrink-0" />`
+                      : `<div class="w-16 h-12 rounded-lg border border-dashed border-cinema-border bg-cinema-bg flex items-center justify-center text-[10px] text-zinc-500 shrink-0">Icon</div>`
+                    }
+                    <div class="flex flex-wrap items-center gap-2">
+                      <label for="eqImgFile_${idx}" class="cursor-pointer px-2.5 py-1.5 rounded-lg border border-cinema-gold/50 bg-cinema-gold/10 text-cinema-goldLight text-[11px] font-semibold">
+                        Upload Image
+                      </label>
+                      <input id="eqImgFile_${idx}" type="file" accept="image/*" data-eq-img="${idx}" class="hidden" />
+                      ${it.image ? `<button type="button" data-eq-clear-img="${idx}" class="px-2 py-1 rounded border border-cinema-border text-[11px] text-zinc-400 hover:text-white">Clear</button>` : ''}
+                      <span class="text-[11px] text-zinc-500 font-semibold">#${idx + 1}</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-eq-move="up" data-eq-idx="${idx}" ${idx === 0 ? 'disabled' : ''} title="Move Up" class="px-2.5 py-1 rounded-lg border border-cinema-border text-xs text-zinc-200 hover:border-cinema-gold disabled:opacity-30">↑</button>
+                    <button type="button" data-eq-move="down" data-eq-idx="${idx}" ${idx === q.items.length - 1 ? 'disabled' : ''} title="Move Down" class="px-2.5 py-1 rounded-lg border border-cinema-border text-xs text-zinc-200 hover:border-cinema-gold disabled:opacity-30">↓</button>
+                    <button type="button" data-eq-remove="${idx}" title="Remove Item" class="px-2.5 py-1 rounded-lg border border-red-500/40 text-red-400 hover:bg-red-950/50">✕</button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+                  <div class="md:col-span-3">
+                    <label class="block text-[10px] uppercase text-zinc-400 mb-1">ITEM</label>
+                    <input type="text" data-eq-field="name" data-eq-idx="${idx}" value="${escapeHtml(it.name)}" placeholder="Item name" class="w-full px-2.5 py-1.5 rounded-lg bg-cinema-bg border border-cinema-border text-white font-semibold" />
+                  </div>
+                  <div class="md:col-span-4">
+                    <label class="block text-[10px] uppercase text-zinc-400 mb-1">SPECIFICATION</label>
+                    <textarea rows="2" data-eq-field="spec" data-eq-idx="${idx}" placeholder="Specification" class="w-full px-2.5 py-1.5 rounded-lg bg-cinema-bg border border-cinema-border text-zinc-200 leading-snug">${escapeHtml(it.spec)}</textarea>
+                  </div>
+                  <div class="md:col-span-2">
+                    <label class="block text-[10px] uppercase text-zinc-400 mb-1">RATE</label>
+                    <input type="text" data-eq-field="unitLabel" data-eq-idx="${idx}" value="${escapeHtml(it.unitLabel || '')}" placeholder="e.g. ₹190 / Sq. Ft." class="w-full px-2.5 py-1.5 rounded-lg bg-cinema-bg border border-cinema-border text-zinc-200" />
+                  </div>
+                  <div class="md:col-span-1">
+                    <label class="block text-[10px] uppercase text-zinc-400 mb-1">QTY/AREA</label>
+                    <input type="text" data-eq-field="qtyLabel" data-eq-idx="${idx}" value="${escapeHtml(it.qtyLabel || '')}" placeholder="1 Pc" class="w-full px-2 py-1.5 rounded-lg bg-cinema-bg border border-cinema-border text-zinc-200" />
+                  </div>
+                  <div class="md:col-span-2">
+                    <label class="block text-[10px] uppercase text-zinc-400 mb-1">AMOUNT (INR)</label>
+                    <input type="number" min="0" data-eq-field="total" data-eq-idx="${idx}" value="${Math.round(Number(it.total) || 0)}" placeholder="0" class="w-full px-2.5 py-1.5 rounded-lg bg-cinema-bg border border-cinema-border text-cinema-goldLight font-bold text-right" />
+                  </div>
+                </div>
               </div>
             `).join('')}
           </div>
         </div>
 
-        <!-- Discount & Totals Panel -->
+        <!-- Discount, GST & Totals Panel -->
         <div class="p-4 rounded-xl border border-cinema-gold/40 bg-cinema-card space-y-3 text-xs">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <label for="eqDiscountInput" class="font-bold text-emerald-300">Discount Amount (INR) — shown on Downloaded PDF</label>
-            <input type="number" id="eqDiscountInput" min="0" value="${Math.round(Number(q.discount) || 0)}" placeholder="0"
-              class="w-full sm:w-44 px-3 py-2 rounded-lg bg-cinema-bg border border-emerald-500/50 text-emerald-200 font-bold text-right text-sm" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+            <div class="flex items-center gap-3">
+              <label class="inline-flex items-center gap-2 cursor-pointer text-zinc-200 font-semibold">
+                <input type="checkbox" id="eqGstEnabled" ${q.gstEnabled ? 'checked' : ''} class="w-4 h-4 accent-[#D4AF37]" />
+                <span>Include GST (%)</span>
+              </label>
+              <input type="number" id="eqGstPercent" min="0" max="50" step="0.5" value="${q.gstPercent || 18}" class="w-20 px-2.5 py-1.5 rounded-lg bg-cinema-bg border border-cinema-border text-white text-right" />
+            </div>
+            <div class="flex items-center justify-end gap-2.5">
+              <label for="eqDiscountInput" class="font-bold text-emerald-300">Discount (INR):</label>
+              <input type="number" id="eqDiscountInput" min="0" value="${Math.round(Number(q.discount) || 0)}" placeholder="0"
+                class="w-36 px-3 py-2 rounded-lg bg-cinema-bg border border-emerald-500/50 text-emerald-200 font-bold text-right text-sm" />
+            </div>
           </div>
           <div class="pt-2 border-t border-cinema-border space-y-1.5">
             <div class="flex justify-between text-zinc-300"><span>Subtotal</span><span id="editQuoteSubtotal" class="font-semibold text-white">${formatINR(q.subtotal)}</span></div>
             <div class="flex justify-between text-emerald-300"><span>Discount</span><span id="editQuoteDiscountSummary" class="font-semibold">- ${formatINR(q.discount || 0)}</span></div>
-            ${q.gstEnabled ? `<div class="flex justify-between text-zinc-300"><span>GST (${q.gstPercent}%)</span><span class="font-semibold text-white">${formatINR(q.gstAmount)}</span></div>` : ''}
+            <div id="eqGstRow" class="${q.gstEnabled ? '' : 'hidden'} flex justify-between text-zinc-300"><span id="eqGstLabel">GST (${q.gstPercent || 18}%)</span><span id="eqGstAmt" class="font-semibold text-white">${formatINR(q.gstAmount || 0)}</span></div>
             <div class="flex justify-between items-baseline pt-2 border-t border-cinema-border">
               <span class="font-bold uppercase tracking-wider text-white">Estimated Total</span>
               <span id="editQuoteGrandTotal" class="text-xl font-extrabold gold-text">${formatINR(q.grandTotal)}</span>
@@ -3780,6 +3924,29 @@
       bindQField('eqPhone', 'customerPhone');
       bindQField('eqEmail', 'customerEmail');
       bindQField('eqLocation', 'projectLocation');
+      bindQField('eqDate', 'date');
+      const eqStatus = document.getElementById('eqStatus');
+      if (eqStatus) eqStatus.addEventListener('change', () => { draftEditQuote.status = eqStatus.value; });
+      const eqRoomType = document.getElementById('eqRoomType');
+      if (eqRoomType) eqRoomType.addEventListener('change', () => { draftEditQuote.hasRoom = eqRoomType.value; });
+
+      const updateRoomDims = () => {
+        const L = Math.max(1, Number(document.getElementById('eqRoomL').value) || 14);
+        const W = Math.max(1, Number(document.getElementById('eqRoomW').value) || 8);
+        const H = Math.max(1, Number(document.getElementById('eqRoomH').value) || 8);
+        const floorArea = +(L * W).toFixed(2);
+        const wallArea = +((L * H * 2) + (W * H * 2)).toFixed(2);
+        draftEditQuote.dims = { length: L, width: W, height: H, floorArea, wallArea };
+        const fl = document.getElementById('eqFloorReadout');
+        const wl = document.getElementById('eqWallReadout');
+        if (fl) fl.textContent = `${formatNum(floorArea)} Sq.Ft`;
+        if (wl) wl.textContent = `${formatNum(wallArea)} Sq.Ft`;
+        document.getElementById('modalQuoteMeta').textContent = `${draftEditQuote.date} · Room: ${formatNum(L)}×${formatNum(W)}×${formatNum(H)} Ft (${formatNum(floorArea)} Sq. Ft.)`;
+      };
+      ['eqRoomL', 'eqRoomW', 'eqRoomH'].forEach(elId => {
+        const el = document.getElementById(elId);
+        if (el) el.addEventListener('input', updateRoomDims);
+      });
 
       document.querySelectorAll('[data-eq-field]').forEach(inp => {
         inp.addEventListener('input', () => {
@@ -3791,6 +3958,42 @@
             recalcDraftQuoteTotals();
           } else {
             draftEditQuote.items[i][f] = inp.value;
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-eq-img]').forEach(inp => {
+        inp.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          const i = Number(inp.dataset.eqImg);
+          if (!file || !draftEditQuote.items[i]) return;
+          readAndResizeImage(file, (imgUrl) => {
+            draftEditQuote.items[i].image = imgUrl;
+            renderEditQuoteModalBody();
+          });
+        });
+      });
+
+      document.querySelectorAll('[data-eq-clear-img]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.eqClearImg);
+          if (draftEditQuote.items[i]) {
+            draftEditQuote.items[i].image = '';
+            renderEditQuoteModalBody();
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-eq-move]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.eqIdx);
+          const dir = btn.dataset.eqMove;
+          if (dir === 'up' && i > 0) {
+            [draftEditQuote.items[i - 1], draftEditQuote.items[i]] = [draftEditQuote.items[i], draftEditQuote.items[i - 1]];
+            renderEditQuoteModalBody();
+          } else if (dir === 'down' && i < draftEditQuote.items.length - 1) {
+            [draftEditQuote.items[i + 1], draftEditQuote.items[i]] = [draftEditQuote.items[i], draftEditQuote.items[i + 1]];
+            renderEditQuoteModalBody();
           }
         });
       });
@@ -3809,10 +4012,11 @@
         addBtn.addEventListener('click', () => {
           draftEditQuote.items.push({
             key: 'custom_' + Date.now(),
-            name: 'Custom Item',
-            spec: 'Custom specification',
+            name: '',
+            image: '',
+            spec: '',
+            unitLabel: '',
             qtyLabel: '1 Pc',
-            unitLabel: 'Custom',
             total: 0,
             iconType: 'install'
           });
@@ -3828,6 +4032,23 @@
           recalcDraftQuoteTotals();
         });
       }
+
+      const gstChk = document.getElementById('eqGstEnabled');
+      const gstPct = document.getElementById('eqGstPercent');
+      const syncGst = () => {
+        draftEditQuote.gstEnabled = gstChk ? gstChk.checked : false;
+        draftEditQuote.gstPercent = gstPct ? Math.max(0, Math.min(50, Number(gstPct.value) || 0)) : 18;
+        recalcDraftQuoteTotals();
+        const row = document.getElementById('eqGstRow');
+        const lbl = document.getElementById('eqGstLabel');
+        const amt = document.getElementById('eqGstAmt');
+        if (row) row.classList.toggle('hidden', !draftEditQuote.gstEnabled);
+        if (lbl) lbl.textContent = `GST (${draftEditQuote.gstPercent}%)`;
+        if (amt) amt.textContent = formatINR(draftEditQuote.gstAmount);
+      };
+      if (gstChk) gstChk.addEventListener('change', syncGst);
+      if (gstPct) gstPct.addEventListener('input', syncGst);
+
       if (window.lucide) lucide.createIcons();
     }
 
@@ -4574,28 +4795,50 @@
     document.getElementById('modalCloseFooterBtn').addEventListener('click', closeModal);
     document.getElementById('modalSaveQuoteBtn').addEventListener('click', async () => {
       if (!draftEditQuote) return;
+      if (!String(draftEditQuote.customerName || '').trim() || !String(draftEditQuote.customerPhone || '').trim() || !String(draftEditQuote.projectLocation || '').trim()) {
+        showToast('Please enter Customer Name, Phone Number, and Project Location.', 'error');
+        return;
+      }
       recalcDraftQuoteTotals();
-      const idx = submittedQuotes.findIndex(q => q.id === draftEditQuote.id);
+      const cleanCopy = JSON.parse(JSON.stringify(draftEditQuote));
+      delete cleanCopy._isNewManual;
+
+      const idx = submittedQuotes.findIndex(q => q.id === cleanCopy.id);
+      const cloudPayload = {
+        ...cleanCopy,
+        items: cleanCopy.items.map(it => ({
+          ...it,
+          image: (it.image && it.image.startsWith('http')) ? it.image : ''
+        }))
+      };
+      delete cloudPayload._docId;
+
       if (idx >= 0) {
-        submittedQuotes[idx] = JSON.parse(JSON.stringify(draftEditQuote));
+        submittedQuotes[idx] = cleanCopy;
         activeModalQuote = submittedQuotes[idx];
+        draftEditQuote = JSON.parse(JSON.stringify(activeModalQuote));
         saveSubmittedQuotes(submittedQuotes);
         if (fbDb && activeModalQuote._docId) {
-          const cloudUpdate = {
-            ...activeModalQuote,
-            items: activeModalQuote.items.map(it => ({
-              ...it,
-              image: (it.image && it.image.startsWith('http')) ? it.image : ''
-            }))
-          };
-          delete cloudUpdate._docId;
           try {
-            await fbDb.collection('submitted_quotations').doc(activeModalQuote._docId).set(cloudUpdate, { merge: true });
+            await fbDb.collection('submitted_quotations').doc(activeModalQuote._docId).set(cloudPayload, { merge: true });
           } catch (e) { console.warn('Firestore quote update warning:', e); }
         }
-        showToast(`Quotation ${activeModalQuote.id} saved with updated items & discount.`, 'success');
-        if (state.viewMode === 'admin') renderAdminPanel();
+        showToast(`Quotation ${activeModalQuote.id} updated and saved.`, 'success');
+      } else {
+        cleanCopy.createdAt = cleanCopy.createdAt || Date.now();
+        if (fbDb) {
+          try {
+            const docRef = await fbDb.collection('submitted_quotations').add(cloudPayload);
+            cleanCopy._docId = docRef.id;
+          } catch (e) { console.warn('Firestore new quote add warning:', e); }
+        }
+        submittedQuotes.unshift(cleanCopy);
+        activeModalQuote = submittedQuotes[0];
+        draftEditQuote = JSON.parse(JSON.stringify(activeModalQuote));
+        saveSubmittedQuotes(submittedQuotes);
+        showToast(`New quotation ${activeModalQuote.id} created and saved.`, 'success');
       }
+      if (state.viewMode === 'admin') renderAdminPanel();
     });
 
     document.getElementById('modalDownloadPdfBtn').addEventListener('click', () => {
