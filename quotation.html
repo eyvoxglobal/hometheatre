@@ -2522,6 +2522,44 @@
       });
     }
 
+    function loadHighResImageForPdf(url) {
+      return new Promise((resolve) => {
+        if (!url) { resolve(null); return; }
+        const img = new Image();
+        if (!url.startsWith('data:')) img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          try {
+            const natW = img.naturalWidth || img.width || 800;
+            const natH = img.naturalHeight || img.height || 600;
+            const maxW = 1200, maxH = 900;
+            let w = natW, h = natH;
+            if (w > maxW || h > maxH) {
+              const scale = Math.min(maxW / w, maxH / h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, w);
+            c.height = Math.max(1, h);
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, c.width, c.height);
+            ctx.drawImage(img, 0, 0, c.width, c.height);
+            resolve({
+              dataUrl: c.toDataURL('image/jpeg', 0.88),
+              width: c.width,
+              height: c.height,
+              ratio: c.width / Math.max(1, c.height)
+            });
+          } catch (e) {
+            resolve(null);
+          }
+        };
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+    }
+
     async function generateQuotationPDF(quoteRecord, options = {}) {
       if (!window.jspdf || !window.jspdf.jsPDF) {
         showToast('PDF library is still loading. Please try again in a moment.', 'error');
@@ -2896,6 +2934,122 @@
       doc.setFont('helvetica', 'italic');
       doc.setFontSize(7.8);
       doc.text('Disclaimer: This is an automated quotation estimate and not a final confirmed invoice. Final pricing may vary upon site inspection.', margin, pageH - 22);
+
+      // Reference Images Section (PDF Only — Appended after Terms & Conditions and Bank Details)
+      const refImages = Array.isArray(quoteRecord.referenceImages)
+        ? quoteRecord.referenceImages.filter(r => r && (
+            (r.image && String(r.image).trim()) ||
+            (r.heading && String(r.heading).trim()) ||
+            (r.description && String(r.description).trim())
+          ))
+        : [];
+
+      if (refImages.length > 0) {
+        const contentW = pageW - margin * 2;
+        const drawRefHeader = (isCont) => {
+          doc.setFillColor(12, 14, 18);
+          doc.rect(0, 0, pageW, 54, 'F');
+          doc.setFillColor(212, 175, 55);
+          doc.rect(0, 51.5, pageW, 2.5, 'F');
+          doc.setTextColor(255, 255, 255);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(12);
+          doc.text(isCont ? 'REFERENCE IMAGES (CONTINUED)' : 'REFERENCE IMAGES', margin, 33);
+          doc.setTextColor(200, 204, 212);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8.5);
+          doc.text(`Quotation #${quoteRecord.id || 'EST'}  |  ${quoteRecord.customerName || 'Customer'}`, pageW - margin, 33, { align: 'right' });
+        };
+
+        const drawRefFooter = () => {
+          doc.setTextColor(110, 115, 125);
+          doc.setFont('helvetica', 'italic');
+          doc.setFontSize(7.8);
+          doc.text('Reference images are for visual illustration purposes only. Final finish and dimensions are subject to site conditions.', margin, pageH - 22);
+        };
+
+        doc.addPage();
+        drawRefHeader(false);
+        let ry = 76;
+
+        for (let ri = 0; ri < refImages.length; ri++) {
+          const ref = refImages[ri];
+          const headingText = String(ref.heading || '').trim();
+          const descText = String(ref.description || '').trim();
+          const imgUrl = String(ref.image || '').trim();
+          const loadedImg = imgUrl ? await loadHighResImageForPdf(imgUrl) : null;
+
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(11);
+          const headingLines = headingText ? doc.splitTextToSize(headingText, contentW) : [];
+          const headingH = headingLines.length ? (headingLines.length * 14 + 4) : 0;
+
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9);
+          const descLines = descText ? doc.splitTextToSize(descText, contentW) : [];
+          const descH = descLines.length ? (descLines.length * 12.5 + 8) : 0;
+
+          let drawW = 0, drawH = 0;
+          if (loadedImg && loadedImg.dataUrl) {
+            const maxImgW = contentW;
+            const maxImgH = 290;
+            drawW = maxImgW;
+            drawH = drawW / Math.max(0.1, loadedImg.ratio);
+            if (drawH > maxImgH) {
+              drawH = maxImgH;
+              drawW = drawH * loadedImg.ratio;
+            }
+          } else if (imgUrl) {
+            drawH = 18;
+          }
+
+          const blockH = headingH + descH + drawH + 22;
+          if (ry + blockH > pageH - 42 && ry > 80) {
+            drawRefFooter();
+            doc.addPage();
+            drawRefHeader(true);
+            ry = 76;
+          }
+
+          if (headingLines.length) {
+            doc.setFillColor(212, 175, 55);
+            doc.rect(margin, ry - 9, 3, 11, 'F');
+            doc.setTextColor(22, 24, 30);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(11);
+            doc.text(headingLines, margin + 9, ry);
+            ry += headingH;
+          }
+
+          if (descLines.length) {
+            doc.setTextColor(70, 75, 85);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9);
+            doc.text(descLines, margin, ry);
+            ry += descH;
+          }
+
+          if (loadedImg && loadedImg.dataUrl) {
+            const imgX = margin + (contentW - drawW) / 2;
+            doc.addImage(loadedImg.dataUrl, 'JPEG', imgX, ry, drawW, drawH);
+            ry += drawH + 14;
+          } else if (imgUrl) {
+            doc.setTextColor(150, 90, 90);
+            doc.setFont('helvetica', 'italic');
+            doc.setFontSize(8.2);
+            doc.text('(Reference image could not be embedded — verify image URL or upload directly)', margin, ry + 8);
+            ry += 22;
+          }
+
+          if (ri < refImages.length - 1) {
+            doc.setDrawColor(225, 228, 234);
+            doc.setLineWidth(0.8);
+            doc.line(margin, ry, pageW - margin, ry);
+            ry += 18;
+          }
+        }
+        drawRefFooter();
+      }
 
       const safeName = (quoteRecord.customerName || 'Customer').replace(/[^a-zA-Z0-9]+/g, '_');
       const fileName = `Eyvox_Global_Quotation_${safeName}_${quoteRecord.id || 'EST'}.pdf`;
@@ -3763,6 +3917,7 @@
     function renderEditQuoteModalBody() {
       const q = draftEditQuote;
       if (!q.dims) q.dims = { length: 14, width: 8, height: 8, floorArea: 112, wallArea: 352 };
+      if (!Array.isArray(q.referenceImages)) q.referenceImages = [];
       document.getElementById('modalQuoteTitle').textContent = q._isNewManual
         ? `Add New Quotation (${q.id})`
         : `View & Edit Quotation ${q.id}`;
@@ -3913,6 +4068,71 @@
               <span id="editQuoteGrandTotal" class="text-xl font-extrabold gold-text">${formatINR(q.grandTotal)}</span>
             </div>
           </div>
+        </div>
+
+        <!-- PDF Reference Images (PDF Only — After Terms & Bank Details) -->
+        <div class="p-4 rounded-xl border border-cinema-border bg-cinema-card/50 space-y-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-cinema-goldLight">Reference Images (PDF Only)</h4>
+              <p class="text-[11px] text-zinc-400 mt-0.5">Added at the end of the downloaded PDF (after Terms &amp; Conditions and Bank Details).</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="eqRefMultiUpload" class="cursor-pointer px-3 py-1.5 rounded-lg border border-cinema-gold/50 bg-cinema-gold/10 hover:bg-cinema-gold/20 text-cinema-goldLight text-xs font-bold">
+                Upload Images
+              </label>
+              <input id="eqRefMultiUpload" type="file" accept="image/*" multiple class="hidden" />
+              <button type="button" id="eqAddRefImgBtn" class="px-3 py-1.5 rounded-lg gold-gradient text-black text-xs font-bold">+ Add Reference Image</button>
+            </div>
+          </div>
+
+          ${q.referenceImages.length === 0 ? `
+            <div class="p-4 rounded-lg border border-dashed border-cinema-border bg-cinema-bg/60 text-center text-zinc-500 text-xs">
+              No reference images added yet. Click <strong>Upload Images</strong> or <strong>+ Add Reference Image</strong> to attach one or more images (upload or URL) with heading and description.
+            </div>
+          ` : `
+            <div class="space-y-3">
+              ${q.referenceImages.map((ref, rIdx) => `
+                <div class="p-3.5 rounded-xl border border-cinema-border bg-cinema-bg/70 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-cinema-border/60">
+                    <div class="flex items-center gap-3">
+                      ${ref.image
+                        ? `<img src="${escapeHtml(ref.image)}" alt="${escapeHtml(ref.heading || 'Reference Image')}" class="w-24 h-16 rounded-lg object-cover border border-cinema-border shrink-0 bg-black" />`
+                        : `<div class="w-24 h-16 rounded-lg border border-dashed border-cinema-border bg-cinema-card flex items-center justify-center text-[10px] text-zinc-500 shrink-0">No Image</div>`
+                      }
+                      <div class="flex flex-wrap items-center gap-2">
+                        <label for="eqRefFile_${rIdx}" class="cursor-pointer px-2.5 py-1.5 rounded-lg border border-cinema-gold/50 bg-cinema-gold/10 text-cinema-goldLight text-[11px] font-semibold">
+                          Upload Image
+                        </label>
+                        <input id="eqRefFile_${rIdx}" type="file" accept="image/*" data-eq-ref-file="${rIdx}" class="hidden" />
+                        ${ref.image ? `<button type="button" data-eq-ref-clear="${rIdx}" class="px-2 py-1 rounded border border-cinema-border text-[11px] text-zinc-400 hover:text-white">Clear</button>` : ''}
+                        <span class="text-[11px] text-zinc-500 font-semibold">Ref #${rIdx + 1}</span>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-eq-ref-move="up" data-eq-ref-idx="${rIdx}" ${rIdx === 0 ? 'disabled' : ''} title="Move Up" class="px-2.5 py-1 rounded-lg border border-cinema-border text-xs text-zinc-200 hover:border-cinema-gold disabled:opacity-30">↑</button>
+                      <button type="button" data-eq-ref-move="down" data-eq-ref-idx="${rIdx}" ${rIdx === q.referenceImages.length - 1 ? 'disabled' : ''} title="Move Down" class="px-2.5 py-1 rounded-lg border border-cinema-border text-xs text-zinc-200 hover:border-cinema-gold disabled:opacity-30">↓</button>
+                      <button type="button" data-eq-ref-remove="${rIdx}" title="Remove Reference Image" class="px-2.5 py-1 rounded-lg border border-red-500/40 text-red-400 hover:bg-red-950/50">✕</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    <div>
+                      <label class="block text-[10px] uppercase text-zinc-400 mb-1">Image URL (or Upload Above)</label>
+                      <input type="text" data-eq-ref-field="image" data-eq-ref-idx="${rIdx}" value="${escapeHtml(ref.image || '')}" placeholder="https://..." class="w-full px-2.5 py-1.5 rounded-lg bg-cinema-card border border-cinema-border text-zinc-200" />
+                    </div>
+                    <div>
+                      <label class="block text-[10px] uppercase text-zinc-400 mb-1">Heading</label>
+                      <input type="text" data-eq-ref-field="heading" data-eq-ref-idx="${rIdx}" value="${escapeHtml(ref.heading || '')}" placeholder="e.g. Proposed Acoustic Wall &amp; Seating Layout" class="w-full px-2.5 py-1.5 rounded-lg bg-cinema-card border border-cinema-border text-white font-semibold" />
+                    </div>
+                    <div class="md:col-span-2">
+                      <label class="block text-[10px] uppercase text-zinc-400 mb-1">Description</label>
+                      <textarea rows="2" data-eq-ref-field="description" data-eq-ref-idx="${rIdx}" placeholder="Optional description shown below the heading in the PDF..." class="w-full px-2.5 py-1.5 rounded-lg bg-cinema-card border border-cinema-border text-zinc-200 leading-snug">${escapeHtml(ref.description || '')}</textarea>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
         </div>
       `;
 
@@ -4066,6 +4286,98 @@
       if (gstChk) gstChk.addEventListener('change', syncGst);
       if (gstPct) gstPct.addEventListener('input', syncGst);
 
+      // Reference Images (PDF Only) Listeners
+      const addRefBtn = document.getElementById('eqAddRefImgBtn');
+      if (addRefBtn) {
+        addRefBtn.addEventListener('click', () => {
+          if (!Array.isArray(draftEditQuote.referenceImages)) draftEditQuote.referenceImages = [];
+          draftEditQuote.referenceImages.push({ image: '', heading: '', description: '' });
+          renderEditQuoteModalBody();
+        });
+      }
+
+      const multiRefInp = document.getElementById('eqRefMultiUpload');
+      if (multiRefInp) {
+        multiRefInp.addEventListener('change', async (e) => {
+          const files = Array.from(e.target.files || []);
+          if (!files.length) return;
+          if (!Array.isArray(draftEditQuote.referenceImages)) draftEditQuote.referenceImages = [];
+          for (const file of files) {
+            await new Promise((resolve) => {
+              readAndResizeImage(file, (imgUrl) => {
+                draftEditQuote.referenceImages.push({ image: imgUrl, heading: '', description: '' });
+                resolve();
+              });
+            });
+          }
+          renderEditQuoteModalBody();
+        });
+      }
+
+      document.querySelectorAll('[data-eq-ref-field]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const i = Number(inp.dataset.eqRefIdx);
+          const f = inp.dataset.eqRefField;
+          if (!draftEditQuote.referenceImages || !draftEditQuote.referenceImages[i]) return;
+          draftEditQuote.referenceImages[i][f] = inp.value;
+        });
+        if (inp.dataset.eqRefField === 'image') {
+          inp.addEventListener('change', () => {
+            const i = Number(inp.dataset.eqRefIdx);
+            if (!draftEditQuote.referenceImages || !draftEditQuote.referenceImages[i]) return;
+            draftEditQuote.referenceImages[i].image = inp.value.trim();
+            renderEditQuoteModalBody();
+          });
+        }
+      });
+
+      document.querySelectorAll('[data-eq-ref-file]').forEach(inp => {
+        inp.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          const i = Number(inp.dataset.eqRefFile);
+          if (!file || !draftEditQuote.referenceImages || !draftEditQuote.referenceImages[i]) return;
+          readAndResizeImage(file, (imgUrl) => {
+            draftEditQuote.referenceImages[i].image = imgUrl;
+            renderEditQuoteModalBody();
+          });
+        });
+      });
+
+      document.querySelectorAll('[data-eq-ref-clear]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.eqRefClear);
+          if (draftEditQuote.referenceImages && draftEditQuote.referenceImages[i]) {
+            draftEditQuote.referenceImages[i].image = '';
+            renderEditQuoteModalBody();
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-eq-ref-move]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.eqRefIdx);
+          const dir = btn.dataset.eqRefMove;
+          const list = draftEditQuote.referenceImages || [];
+          if (dir === 'up' && i > 0) {
+            [list[i - 1], list[i]] = [list[i], list[i - 1]];
+            renderEditQuoteModalBody();
+          } else if (dir === 'down' && i < list.length - 1) {
+            [list[i + 1], list[i]] = [list[i], list[i + 1]];
+            renderEditQuoteModalBody();
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-eq-ref-remove]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.eqRefRemove);
+          if (draftEditQuote.referenceImages) {
+            draftEditQuote.referenceImages.splice(i, 1);
+            renderEditQuoteModalBody();
+          }
+        });
+      });
+
       if (window.lucide) lucide.createIcons();
     }
 
@@ -4073,6 +4385,7 @@
       activeModalQuote = q;
       draftEditQuote = JSON.parse(JSON.stringify(q));
       if (draftEditQuote.discount == null) draftEditQuote.discount = 0;
+      if (!Array.isArray(draftEditQuote.referenceImages)) draftEditQuote.referenceImages = [];
       recalcDraftQuoteTotals();
       renderEditQuoteModalBody();
       document.getElementById('quoteDetailModal').classList.remove('hidden');
@@ -4826,6 +5139,11 @@
         items: cleanCopy.items.map(it => ({
           ...it,
           image: (it.image && it.image.startsWith('http')) ? it.image : ''
+        })),
+        referenceImages: (Array.isArray(cleanCopy.referenceImages) ? cleanCopy.referenceImages : []).map(ref => ({
+          image: (ref.image && String(ref.image).startsWith('http')) ? ref.image : '',
+          heading: ref.heading || '',
+          description: ref.description || ''
         }))
       };
       delete cloudPayload._docId;
