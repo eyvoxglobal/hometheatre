@@ -86,26 +86,47 @@
         .drag-item.dragging { opacity: 0.4; border-color: var(--accent) !important; }
         .drag-item.drag-over { border-color: var(--accent) !important; box-shadow: 0 0 0 2px var(--accent); }
 
-        /* Instagram auto-embed fallback container */
-        .insta-embed-scaler {
-            width: 326px;
-            height: 326px;
-            overflow: hidden;
-            position: absolute;
-            top: 0;
-            left: 0;
-            z-index: 10;
-            transform-origin: top left;
-            pointer-events: none;
-            background: transparent;
+        /* Live Instagram Reels Auto-Scroll & Auto-Play Feed */
+        .ig-reels-viewport {
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: auto;
         }
-        .insta-embed-scaler iframe {
-            width: 326px;
-            height: 580px;
-            margin-top: -54px;
-            border: 0;
-            pointer-events: none;
-            background: transparent;
+        .ig-reels-viewport::-webkit-scrollbar { display: none; }
+        .ig-reels-viewport { -ms-overflow-style: none; scrollbar-width: none; }
+        .ig-reel-card {
+            flex: 0 0 auto;
+            width: 230px;
+            aspect-ratio: 9 / 16;
+            position: relative;
+            overflow: hidden;
+            background: #111;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: var(--site-radius, 6px);
+            transition: border-color 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease;
+        }
+        @media (min-width: 768px) {
+            .ig-reel-card { width: 270px; }
+        }
+        .ig-reel-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+        }
+        .ig-reel-cover-motion {
+            animation: igCoverZoom 12s ease-in-out infinite alternate;
+        }
+        @keyframes igCoverZoom {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.08); }
+        }
+        .ig-reel-pulse {
+            animation: igPulse 2s ease-in-out infinite;
+        }
+        @keyframes igPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.45; }
         }
         
         .ken-burns { animation: kenBurns 15s ease infinite alternate; }
@@ -316,7 +337,7 @@
                         <button onclick="window.setAdminTab('projects')" class="admin-tab uppercase tracking-wider text-xs md:text-sm pb-2 transition-colors border-b-2 border-accent text-white font-bold cursor-pointer" data-tab="projects">Projects</button>
                         <button onclick="window.setAdminTab('gallery')" class="admin-tab uppercase tracking-wider text-xs md:text-sm pb-2 transition-colors text-gray-500 hover:text-white cursor-pointer" data-tab="gallery">Gallery</button>
                         <button onclick="window.setAdminTab('testimonials')" class="admin-tab uppercase tracking-wider text-xs md:text-sm pb-2 transition-colors text-gray-500 hover:text-white cursor-pointer" data-tab="testimonials">Testimonials</button>
-                        <button onclick="window.setAdminTab('instagram')" class="admin-tab uppercase tracking-wider text-xs md:text-sm pb-2 transition-colors text-gray-500 hover:text-white cursor-pointer" data-tab="instagram">Instagram</button>
+                        <button onclick="window.setAdminTab('instagram')" class="admin-tab uppercase tracking-wider text-xs md:text-sm pb-2 transition-colors text-gray-500 hover:text-white cursor-pointer" data-tab="instagram">Instagram Feed</button>
                         <button onclick="window.setAdminTab('sections')" class="admin-tab uppercase tracking-wider text-xs md:text-sm pb-2 transition-colors text-gray-500 hover:text-white cursor-pointer" data-tab="sections">Content & Sections</button>
                         <button onclick="window.setAdminTab('appearance')" class="admin-tab uppercase tracking-wider text-xs md:text-sm pb-2 transition-colors text-gray-500 hover:text-white cursor-pointer" data-tab="appearance">Appearance</button>
                         <button onclick="window.navigate('home')" class="uppercase tracking-wider text-xs md:text-sm pb-2 transition-colors text-accent hover:text-white cursor-pointer">View Site</button>
@@ -329,18 +350,37 @@
 
     </main>
 
-    <section id="global-instagram-section" class="py-24 bg-black px-6 md:px-12 border-t border-white/5">
-        <div class="max-w-7xl mx-auto text-center">
-            <div class="reveal mb-16">
-                <p class="text-accent uppercase tracking-[0.3em] text-xs font-bold mb-4">Instagram</p>
-                <h2 class="text-4xl md:text-5xl font-light uppercase tracking-widest">Follow Our Work</h2>
+    <!-- Live Auto-Syncing Instagram Reels Feed Section -->
+    <section id="global-instagram-section" class="py-24 bg-black px-4 sm:px-6 md:px-12 border-t border-white/5 overflow-hidden">
+        <div class="max-w-7xl mx-auto">
+            <div class="reveal text-center mb-12">
+                <p class="text-accent uppercase tracking-[0.3em] text-xs font-bold mb-4">Instagram Reels</p>
+                <h2 class="site-section-heading text-3xl sm:text-4xl md:text-5xl font-light uppercase tracking-widest">Follow Our Work</h2>
                 <div class="h-px w-24 bg-accent mt-6 opacity-50 mx-auto"></div>
+                <div class="mt-5 flex flex-wrap items-center justify-center gap-3 text-xs tracking-widest uppercase text-gray-400">
+                    <a href="https://www.instagram.com/eyvox_global/reels/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-1.5 bg-[#111] border border-white/10 hover:border-accent hover:text-accent transition-colors rounded-full">
+                        <span class="w-2 h-2 rounded-full bg-green-500 ig-reel-pulse"></span>
+                        <span>@eyvox_global</span>
+                    </a>
+                    <span id="ig-sync-badge" class="text-[11px] text-gray-500">Latest Reels • Auto Sync</span>
+                </div>
             </div>
-            <div id="instagram-grid-container"></div>
-            <div class="mt-12 flex justify-center">
-                <button onclick="window.open('https://www.instagram.com/eyvox_global', '_blank')" class="px-8 py-4 uppercase tracking-[0.2em] text-sm font-semibold transition-all duration-300 border border-white/30 hover:border-accent hover:text-accent backdrop-blur-sm cursor-pointer">
-                    FOLLOW @EYVOX_GLOBAL
+
+            <div class="relative group/feed">
+                <button id="ig-scroll-prev" onclick="window.scrollInstagramReels(-1)" aria-label="Previous Reels" class="hidden absolute left-2 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-black/80 border border-white/20 text-white hover:border-accent hover:text-accent backdrop-blur-md items-center justify-center transition-all cursor-pointer shadow-xl">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
                 </button>
+                <div id="instagram-feed-container"></div>
+                <button id="ig-scroll-next" onclick="window.scrollInstagramReels(1)" aria-label="Next Reels" class="hidden absolute right-2 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-black/80 border border-white/20 text-white hover:border-accent hover:text-accent backdrop-blur-md items-center justify-center transition-all cursor-pointer shadow-xl">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+            </div>
+
+            <div class="mt-12 flex flex-wrap justify-center gap-4">
+                <a href="https://www.instagram.com/eyvox_global/reels/" target="_blank" rel="noopener noreferrer" class="site-btn px-8 py-4 uppercase tracking-[0.2em] text-sm font-semibold transition-all duration-300 border border-white/30 hover:border-accent hover:text-accent backdrop-blur-sm cursor-pointer inline-flex items-center gap-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+                    FOLLOW @EYVOX_GLOBAL
+                </a>
             </div>
         </div>
     </section>
@@ -705,13 +745,31 @@
             }
         ];
 
+        const DEFAULT_INSTAGRAM_FEED = {
+            username: 'eyvox_global',
+            profileUrl: 'https://www.instagram.com/eyvox_global',
+            mode: 'behold', // 'behold' (Behold/Feedframer JSON URL) | 'graph' (Meta Instagram Graph API Token) | 'embed' (Third-Party Widget Code)
+            beholdUrl: '',
+            graphToken: '',
+            embedCode: '',
+            reelsOnly: true,
+            autoScroll: true,
+            autoScrollSpeed: 'medium', // 'slow' | 'medium' | 'fast'
+            autoPlay: true,
+            maxItems: 15
+        };
+
         window.appState = {
             route: 'home',
             adminTab: 'projects',
             projects: [],
             gallery: [],
             testimonials: [],
-            instagram: [],
+            instagramFeedConfig: { ...DEFAULT_INSTAGRAM_FEED },
+            instagramReels: [],
+            instagramLastSynced: null,
+            instagramSyncError: '',
+            instagramDraft: null,
             homeSections: JSON.parse(JSON.stringify(DEFAULT_HOME_SECTIONS)),
             appearance: { ...DEFAULT_APPEARANCE },
             heroCurrent: 0,
@@ -789,390 +847,411 @@
             });
         }
 
-        // Parse any Instagram Post, Reel, TV, or Mobile /share/ link
-        function parseInstagramUrl(url) {
-            if (!url) return null;
-            const trimmed = url.trim();
+        // ============================================================
+        // LIVE INSTAGRAM REELS AUTO-SYNC, AUTO-PLAY & AUTO-SCROLL ENGINE
+        // ============================================================
+        const IG_CACHE_KEY = 'eyvox_ig_reels_cache_v1';
+        let igAutoScrollRaf = null;
+        let igAutoScrollPaused = false;
+        let igVideoObserver = null;
 
-            // 1. Detect Instagram mobile app /share/ redirect links (these are NOT post shortcodes!)
-            const shareMatch = trimmed.match(/(?:instagram\.com|instagr\.am)\/share\/(?:(p|reel|reels|tv)\/)?([A-Za-z0-9_-]+)/i);
-            if (shareMatch) {
-                const rawType = (shareMatch[1] || 'p').toLowerCase();
-                return {
-                    isShareLink: true,
-                    type: rawType === 'reels' ? 'reel' : rawType,
-                    code: shareMatch[2],
-                    originalUrl: trimmed,
-                    cleanUrl: trimmed.split('?')[0]
-                };
-            }
-
-            // 2. Standard /p/, /reel/, /reels/, /tv/ URLs (with or without username in path)
-            const match = trimmed.match(/(?:instagram\.com|instagr\.am)\/(?:(?!share\/)[^\/?#]+\/)?(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/i);
-            if (!match) return null;
-            const rawType = match[1].toLowerCase();
-            const type = (rawType === 'reel' || rawType === 'reels') ? 'reel' : rawType;
-            return {
-                isShareLink: false,
-                type,
-                code: match[2],
-                originalUrl: trimmed,
-                cleanUrl: `https://www.instagram.com/${type}/${match[2]}/`,
-                embedCaptionedUrl: `https://www.instagram.com/p/${match[2]}/embed/captioned/`,
-                iframeUrl: `https://www.instagram.com/p/${match[2]}/embed/`
-            };
-        }
-
-        // Proxy Instagram CDN URLs so browsers don't block them via Cross-Origin-Resource-Policy: same-origin
-        function toSafeImageUrl(url) {
+        function toSafeIgThumbUrl(url) {
             if (!url) return '';
             const trimmed = url.trim();
-            if (trimmed.includes('res.cloudinary.com') || trimmed.includes('wsrv.nl')) return trimmed;
+            if (trimmed.includes('behold.pictures') || trimmed.includes('res.cloudinary.com') || trimmed.includes('wsrv.nl')) {
+                return trimmed;
+            }
             if (trimmed.includes('cdninstagram.com') || trimmed.includes('fbcdn.net')) {
-                return `https://wsrv.nl/?url=${encodeURIComponent(trimmed)}&w=800&h=800&fit=cover&output=webp`;
+                return `https://wsrv.nl/?url=${encodeURIComponent(trimmed)}&w=720&output=webp`;
             }
             return trimmed;
         }
 
-        function isUsableIgImageUrl(u) {
-            if (!u || !/^https?:\/\//i.test(u)) return false;
-            const lower = u.toLowerCase();
-            if (lower.includes('rsrc.php') || lower.includes('instagram.com/static/') || lower.includes('static.cdninstagram.com')) return false;
-            if (lower.includes('s150x150') || lower.includes('s100x100') || lower.includes('profile_pic')) return false;
-            return true;
+        function formatRelativeTime(iso) {
+            if (!iso) return '';
+            const ts = new Date(iso).getTime();
+            if (isNaN(ts)) return '';
+            const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+            if (diffSec < 3600) return `${Math.max(1, Math.floor(diffSec / 60))}m ago`;
+            if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+            const days = Math.floor(diffSec / 86400);
+            if (days < 30) return `${days}d ago`;
+            return new Date(ts).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
         }
 
-        function extractCanonicalIgUrl(html) {
-            if (!html) return null;
-            const patterns = [
-                /<link[^>]*rel="canonical"[^>]*href="(https:\/\/www\.instagram\.com\/[^"]+)"/i,
-                /<meta[^>]*property="og:url"[^>]*content="(https:\/\/www\.instagram\.com\/[^"]+)"/i,
-                /https:\/\/www\.instagram\.com\/(?:p|reel|tv)\/[A-Za-z0-9_-]+\/?/i
-            ];
-            for (const rx of patterns) {
-                const m = html.match(rx);
-                const candidate = m ? (m[1] || m[0]) : null;
-                if (candidate && !candidate.includes('/share/')) {
-                    const parsed = parseInstagramUrl(candidate);
-                    if (parsed && !parsed.isShareLink) return parsed;
-                }
-            }
-            return null;
-        }
+        function normalizeInstagramPost(raw) {
+            if (!raw) return null;
+            const mediaType = (raw.mediaType || raw.media_type || '').toUpperCase();
+            const productType = (raw.mediaProductType || raw.media_product_type || '').toUpperCase();
+            const permalink = raw.permalink || raw.url || raw.link || 'https://www.instagram.com/eyvox_global/reels/';
+            const isReel = Boolean(
+                raw.isReel ||
+                productType === 'REELS' ||
+                mediaType === 'VIDEO' ||
+                permalink.includes('/reel/') ||
+                permalink.includes('/reels/')
+            );
+            const rawVideo = mediaType === 'VIDEO' ? (raw.mediaUrl || raw.media_url || raw.videoUrl || '') : '';
+            const videoUrl = (rawVideo && !rawVideo.endsWith('.jpg') && !rawVideo.endsWith('.webp')) ? rawVideo : '';
+            const rawThumb =
+                raw.sizes?.medium?.mediaUrl ||
+                raw.sizes?.large?.mediaUrl ||
+                raw.sizes?.small?.mediaUrl ||
+                raw.thumbnailUrl ||
+                raw.thumbnail_url ||
+                (mediaType !== 'VIDEO' ? (raw.mediaUrl || raw.media_url || '') : '') ||
+                '';
 
-        function extractThumbFromIgHtml(html) {
-            if (!html) return null;
-            const decodeUrl = (raw) => raw
-                .replace(/&amp;/g, '&')
-                .replace(/\\u0026/g, '&')
-                .replace(/\\\//g, '/');
-
-            const patterns = [
-                /<img[^>]*class="[^"]*EmbeddedMediaImage[^"]*"[^>]*src="([^"]+)"/i,
-                /<img[^>]*src="([^"]+)"[^>]*class="[^"]*EmbeddedMediaImage[^"]*"/i,
-                /"display_url"\s*:\s*"([^"]+)"/i,
-                /"thumbnail_src"\s*:\s*"([^"]+)"/i,
-                /"thumbnail_url"\s*:\s*"([^"]+)"/i,
-                /<meta[^>]*property="og:image"[^>]*content="([^"]+)"/i,
-                /<meta[^>]*content="([^"]+)"[^>]*property="og:image"/i,
-                /<meta[^>]*name="twitter:image"[^>]*content="([^"]+)"/i,
-                /<img[^>]*src="(https:\/\/scontent[^"]+)"/ig,
-                /(https:\/\/scontent[^\s"'<>\\)]+)/ig
-            ];
-            for (const rx of patterns) {
-                if (rx.global) {
-                    let m;
-                    while ((m = rx.exec(html)) !== null) {
-                        const cleaned = decodeUrl(m[1]);
-                        if (isUsableIgImageUrl(cleaned)) return cleaned;
-                    }
-                } else {
-                    const m = html.match(rx);
-                    if (m && m[1]) {
-                        const cleaned = decodeUrl(m[1]);
-                        if (isUsableIgImageUrl(cleaned)) return cleaned;
-                    }
-                }
-            }
-            return null;
-        }
-
-        // Resolve mobile /share/ links to canonical /p/ or /reel/ URLs and extract thumbnail
-        const instaThumbCache = new Map();
-        const instaResolvedUrlCache = new Map();
-
-        async function resolveInstagramShareLink(shareUrl) {
-            if (instaResolvedUrlCache.has(shareUrl)) return instaResolvedUrlCache.get(shareUrl);
-
-            // 1. Try Microlink (follows HTTP 302 redirects and returns canonical url + og:image)
-            try {
-                const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(shareUrl)}`);
-                if (res.ok) {
-                    const json = await res.json();
-                    const finalUrl = json?.data?.url;
-                    const imgUrl = json?.data?.image?.url;
-                    const parsedFinal = finalUrl ? parseInstagramUrl(finalUrl) : null;
-                    const result = {
-                        parsed: (parsedFinal && !parsedFinal.isShareLink) ? parsedFinal : null,
-                        thumb: isUsableIgImageUrl(imgUrl) ? toSafeImageUrl(imgUrl) : null
-                    };
-                    if (result.parsed || result.thumb) {
-                        instaResolvedUrlCache.set(shareUrl, result);
-                        return result;
-                    }
-                }
-            } catch (e) { /* continue */ }
-
-            // 2. Try AllOrigins JSON wrapper (returns final redirected URL in status.url)
-            try {
-                const res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(shareUrl)}`);
-                if (res.ok) {
-                    const json = await res.json();
-                    const finalUrl = json?.status?.url;
-                    const html = json?.contents || '';
-                    const parsedFinal = (finalUrl ? parseInstagramUrl(finalUrl) : null) || extractCanonicalIgUrl(html);
-                    const extracted = extractThumbFromIgHtml(html);
-                    const result = {
-                        parsed: (parsedFinal && !parsedFinal.isShareLink) ? parsedFinal : null,
-                        thumb: extracted ? toSafeImageUrl(extracted) : null
-                    };
-                    if (result.parsed || result.thumb) {
-                        instaResolvedUrlCache.set(shareUrl, result);
-                        return result;
-                    }
-                }
-            } catch (e) { /* continue */ }
-
-            // 3. Try CodeTabs proxy
-            try {
-                const res = await fetch(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(shareUrl)}`);
-                if (res.ok) {
-                    const html = await res.text();
-                    const parsedFinal = extractCanonicalIgUrl(html);
-                    const extracted = extractThumbFromIgHtml(html);
-                    const result = {
-                        parsed: parsedFinal,
-                        thumb: extracted ? toSafeImageUrl(extracted) : null
-                    };
-                    if (result.parsed || result.thumb) {
-                        instaResolvedUrlCache.set(shareUrl, result);
-                        return result;
-                    }
-                }
-            } catch (e) { /* continue */ }
-
-            return { parsed: null, thumb: null };
-        }
-
-        // Automatically extract the real thumbnail image URL from any public Instagram Post/Reel/Share link
-        async function fetchInstagramThumbnail(url) {
-            let parsed = parseInstagramUrl(url);
-            if (!parsed) return null;
-
-            const cacheKey = parsed.cleanUrl;
-            if (instaThumbCache.has(cacheKey)) return instaThumbCache.get(cacheKey);
-
-            // If user pasted a mobile /share/ link, resolve it first
-            if (parsed.isShareLink) {
-                const resolved = await resolveInstagramShareLink(parsed.originalUrl);
-                if (resolved.thumb) {
-                    instaThumbCache.set(cacheKey, resolved.thumb);
-                    return resolved.thumb;
-                }
-                if (resolved.parsed) {
-                    parsed = resolved.parsed;
-                } else {
-                    return null;
-                }
-            }
-
-            // Always prefer Instagram's universal /p/{code}/embed/captioned/ endpoint (works for Photos & Reels)
-            const embedUrl = parsed.embedCaptionedUrl || `https://www.instagram.com/p/${parsed.code}/embed/captioned/`;
-
-            const tryProxyHtml = async (proxyUrl, isJson = false) => {
-                try {
-                    const res = await fetch(proxyUrl);
-                    if (!res.ok) return null;
-                    const html = isJson ? (await res.json())?.contents : await res.text();
-                    const extracted = extractThumbFromIgHtml(html);
-                    if (extracted) {
-                        const safe = toSafeImageUrl(extracted);
-                        instaThumbCache.set(cacheKey, safe);
-                        return safe;
-                    }
-                } catch (e) { /* try next */ }
-                return null;
+            return {
+                id: String(raw.id || permalink || Math.random()),
+                permalink,
+                mediaType: mediaType || (isReel ? 'VIDEO' : 'IMAGE'),
+                isReel,
+                videoUrl,
+                thumbUrl: toSafeIgThumbUrl(rawThumb),
+                caption: (raw.caption || raw.prunedCaption || '').trim(),
+                timestamp: raw.timestamp || raw.createdAt || ''
             };
-
-            // 1. AllOrigins JSON endpoint on /embed/captioned/
-            let found = await tryProxyHtml(`https://api.allorigins.win/get?url=${encodeURIComponent(embedUrl)}`, true);
-            if (found) return found;
-
-            // 2. CORSProxy.io on /embed/captioned/
-            found = await tryProxyHtml(`https://corsproxy.io/?url=${encodeURIComponent(embedUrl)}`, false);
-            if (found) return found;
-
-            // 3. CodeTabs proxy on /embed/captioned/
-            found = await tryProxyHtml(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(embedUrl)}`, false);
-            if (found) return found;
-
-            // 4. Microlink metadata on /embed/captioned/
-            try {
-                const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(embedUrl)}`);
-                if (res.ok) {
-                    const json = await res.json();
-                    const imgUrl = json?.data?.image?.url;
-                    if (isUsableIgImageUrl(imgUrl)) {
-                        const safe = toSafeImageUrl(imgUrl);
-                        instaThumbCache.set(cacheKey, safe);
-                        return safe;
-                    }
-                }
-            } catch (e) { /* try next */ }
-
-            // 5. Microlink metadata on canonical post/reel URL
-            try {
-                const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(parsed.cleanUrl)}`);
-                if (res.ok) {
-                    const json = await res.json();
-                    const imgUrl = json?.data?.image?.url;
-                    if (isUsableIgImageUrl(imgUrl)) {
-                        const safe = toSafeImageUrl(imgUrl);
-                        instaThumbCache.set(cacheKey, safe);
-                        return safe;
-                    }
-                }
-            } catch (e) { /* try next */ }
-
-            // 6. Jina Reader on /embed/captioned/ (extracts rendered scontent image URLs)
-            found = await tryProxyHtml(`https://r.jina.ai/${embedUrl}`, false);
-            if (found) return found;
-
-            return null;
         }
 
-        // Permanently cache fetched remote thumbnail to Cloudinary so Instagram CDN links never expire
-        async function cacheRemoteImageToCloudinary(remoteUrl) {
-            if (!remoteUrl) return '';
-            const safeUrl = toSafeImageUrl(remoteUrl);
-            if (safeUrl.includes('res.cloudinary.com')) return safeUrl;
-            for (const candidate of [safeUrl, remoteUrl]) {
-                try {
-                    const fd = new FormData();
-                    fd.append('file', candidate);
-                    fd.append('upload_preset', UPLOAD_PRESET);
-                    const res = await fetch(CLOUDINARY_URL, { method: 'POST', body: fd });
-                    const data = await res.json();
-                    if (data && data.secure_url) return data.secure_url;
-                } catch (e) { /* try next candidate */ }
+        function stopReelsAutoScroll() {
+            if (igAutoScrollRaf) {
+                cancelAnimationFrame(igAutoScrollRaf);
+                igAutoScrollRaf = null;
             }
-            return safeUrl;
         }
 
-        function renderInstagramStyledFallback() {
+        function syncReelsPlaybackState() {
+            const container = document.getElementById('instagram-feed-container');
+            if (!container) return;
+            const cfg = appState.instagramFeedConfig || DEFAULT_INSTAGRAM_FEED;
+            const videos = container.querySelectorAll('video[data-ig-video="1"]');
+            if (!videos.length) return;
+
+            if (igVideoObserver) igVideoObserver.disconnect();
+
+            if (cfg.autoPlay === false) {
+                videos.forEach(v => v.pause());
+                return;
+            }
+
+            if (typeof IntersectionObserver !== 'undefined') {
+                igVideoObserver = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        const vid = entry.target;
+                        if (entry.isIntersecting) {
+                            const p = vid.play();
+                            if (p && typeof p.catch === 'function') p.catch(() => {});
+                        } else {
+                            vid.pause();
+                        }
+                    });
+                }, { threshold: 0.25 });
+                videos.forEach(v => igVideoObserver.observe(v));
+            } else {
+                videos.forEach(v => {
+                    const p = v.play();
+                    if (p && typeof p.catch === 'function') p.catch(() => {});
+                });
+            }
+        }
+
+        function startReelsAutoScroll() {
+            stopReelsAutoScroll();
+            const cfg = appState.instagramFeedConfig || DEFAULT_INSTAGRAM_FEED;
+            if (cfg.autoScroll === false) return;
+
+            const viewport = document.getElementById('ig-reels-viewport');
+            if (!viewport) return;
+
+            const speedMap = { slow: 0.45, medium: 0.85, fast: 1.45 };
+            const pxPerFrame = speedMap[cfg.autoScrollSpeed] || 0.85;
+            let carry = 0;
+
+            const step = () => {
+                if (!document.body.contains(viewport)) {
+                    stopReelsAutoScroll();
+                    return;
+                }
+                const maxScroll = viewport.scrollWidth - viewport.clientWidth;
+                if (!igAutoScrollPaused && maxScroll > 4) {
+                    carry += pxPerFrame;
+                    const move = Math.floor(carry);
+                    if (move >= 1) {
+                        carry -= move;
+                        const halfPoint = viewport.getAttribute('data-loop-half');
+                        const loopLimit = halfPoint ? Number(halfPoint) : 0;
+                        viewport.scrollLeft += move;
+                        if (loopLimit > 0 && viewport.scrollLeft >= loopLimit) {
+                            viewport.scrollLeft -= loopLimit;
+                        } else if (viewport.scrollLeft >= maxScroll - 1) {
+                            viewport.scrollLeft = 0;
+                        }
+                    }
+                }
+                igAutoScrollRaf = requestAnimationFrame(step);
+            };
+            igAutoScrollRaf = requestAnimationFrame(step);
+        }
+
+        window.scrollInstagramReels = (dir) => {
+            const viewport = document.getElementById('ig-reels-viewport');
+            if (!viewport) return;
+            const amount = Math.max(260, viewport.clientWidth * 0.72);
+            viewport.scrollBy({ left: dir * amount, behavior: 'smooth' });
+        };
+
+        window.handleIgVideoFallback = (videoEl) => {
+            const poster = videoEl.getAttribute('poster');
+            const wrapper = videoEl.parentElement;
+            if (!wrapper) return;
+            if (poster) {
+                videoEl.outerHTML = `<img src="${escHtml(poster)}" referrerpolicy="no-referrer" alt="Instagram Reel" class="w-full h-full object-cover ig-reel-cover-motion" />`;
+            } else {
+                videoEl.remove();
+            }
+        };
+
+        function buildReelCardHtml(item, idx) {
+            const cfg = appState.instagramFeedConfig || DEFAULT_INSTAGRAM_FEED;
+            const isNewest = idx === 0;
+            const relTime = formatRelativeTime(item.timestamp);
+            const hasVideo = Boolean(item.videoUrl && cfg.autoPlay !== false);
+
+            let mediaHtml = '';
+            if (hasVideo) {
+                mediaHtml = `
+                    <video data-ig-video="1"
+                           src="${escHtml(item.videoUrl)}"
+                           ${item.thumbUrl ? `poster="${escHtml(item.thumbUrl)}"` : ''}
+                           autoplay muted loop playsinline preload="metadata"
+                           onerror="window.handleIgVideoFallback(this)"
+                           class="w-full h-full object-cover"></video>
+                `;
+            } else if (item.thumbUrl) {
+                mediaHtml = `<img src="${escHtml(item.thumbUrl)}" referrerpolicy="no-referrer" onerror="${onErrStr}" alt="${escHtml(item.caption || 'Eyvox Global Reel')}" class="w-full h-full object-cover ig-reel-cover-motion" />`;
+            } else {
+                mediaHtml = `
+                    <div class="w-full h-full bg-gradient-to-br from-[#23142e] via-[#111] to-[#1e170a] flex flex-col items-center justify-center p-6 text-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-accent mb-3"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+                        <span class="text-xs uppercase tracking-widest text-white font-semibold">@eyvox_global</span>
+                    </div>
+                `;
+            }
+
             return `
-                <div class="w-full h-full bg-gradient-to-br from-[#1f1229] via-[#111] to-[#1a1408] flex flex-col items-center justify-center p-4 text-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-accent mb-2"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
-                    <span class="text-[10px] uppercase tracking-widest text-gray-300">@eyvox_global</span>
-                    <span class="text-[9px] uppercase tracking-widest text-gray-500 mt-1">View on Instagram</span>
+                <a href="${escHtml(item.permalink)}" target="_blank" rel="noopener noreferrer" class="ig-reel-card group block select-none" aria-label="Watch Reel on Instagram">
+                    ${mediaHtml}
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-black/40 pointer-events-none"></div>
+
+                    <!-- Top Bar: Latest / Reel Icon -->
+                    <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
+                        ${isNewest ? `<span class="px-2.5 py-1 bg-accent text-black text-[10px] font-bold uppercase tracking-widest rounded-sm shadow">Latest</span>` : (relTime ? `<span class="px-2 py-0.5 bg-black/70 text-gray-200 text-[10px] uppercase tracking-wider rounded-sm backdrop-blur-sm">${escHtml(relTime)}</span>` : '<span></span>')}
+                        <span class="w-8 h-8 rounded-full bg-black/65 border border-white/15 flex items-center justify-center text-white backdrop-blur-sm" title="${item.isReel ? 'Instagram Reel' : 'Instagram Post'}">
+                            ${item.isReel
+                                ? `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="3"/><path d="M3 9h18"/><path d="m9 3 3 6"/><path d="m15 3 3 6"/><polygon points="10 12 16 15.5 10 19 10 12" fill="currentColor"/></svg>`
+                                : `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/></svg>`}
+                        </span>
+                    </div>
+
+                    <!-- Center Play CTA on Hover -->
+                    <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+                        <div class="w-14 h-14 rounded-full bg-accent/95 text-black flex items-center justify-center shadow-2xl transform scale-90 group-hover:scale-100 transition-transform duration-300">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" class="ml-1"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Caption & Open on Instagram Label -->
+                    <div class="absolute inset-x-0 bottom-0 p-4 text-left pointer-events-none">
+                        ${item.caption ? `<p class="text-white text-xs font-light line-clamp-2 mb-2 drop-shadow">${escHtml(item.caption)}</p>` : ''}
+                        <div class="flex items-center justify-between text-[10px] uppercase tracking-widest text-accent font-semibold">
+                            <span>Open in Instagram</span>
+                            <span>↗</span>
+                        </div>
+                    </div>
+                </a>
+            `;
+        }
+
+        function renderInstagramFeedSection() {
+            const container = document.getElementById('instagram-feed-container');
+            const prevBtn = document.getElementById('ig-scroll-prev');
+            const nextBtn = document.getElementById('ig-scroll-next');
+            const badge = document.getElementById('ig-sync-badge');
+            if (!container) return;
+
+            stopReelsAutoScroll();
+            const cfg = appState.instagramFeedConfig || DEFAULT_INSTAGRAM_FEED;
+
+            // Mode 3: Custom Third-Party Widget Embed Code (Behold Widget / Elfsight / SnapWidget / Tagembed)
+            if (cfg.mode === 'embed' && cfg.embedCode && cfg.embedCode.trim() !== '') {
+                if (prevBtn) prevBtn.classList.add('hidden');
+                if (nextBtn) nextBtn.classList.add('hidden');
+                if (badge) badge.textContent = 'Live Embedded Feed • Auto Sync';
+                container.innerHTML = `<div id="ig-embed-host" class="w-full min-h-[320px]"></div>`;
+                const host = document.getElementById('ig-embed-host');
+                const range = document.createRange();
+                range.selectNode(host);
+                const frag = range.createContextualFragment(cfg.embedCode);
+                host.appendChild(frag);
+                return;
+            }
+
+            const reels = appState.instagramReels || [];
+
+            if (reels.length > 0) {
+                if (prevBtn) { prevBtn.classList.remove('hidden'); prevBtn.classList.add('flex'); }
+                if (nextBtn) { nextBtn.classList.remove('hidden'); nextBtn.classList.add('flex'); }
+                if (badge) {
+                    const syncNote = appState.instagramLastSynced ? `Synced ${appState.instagramLastSynced}` : 'Auto Sync Active';
+                    badge.textContent = `${reels.length} Latest ${cfg.reelsOnly ? 'Reels' : 'Posts'} • ${syncNote}`;
+                }
+
+                // Duplicate cards when auto-scrolling for a seamless continuous loop
+                const shouldDuplicate = cfg.autoScroll !== false && reels.length >= 3;
+                const cardsHtml = reels.map((item, idx) => buildReelCardHtml(item, idx)).join('');
+                const trackHtml = shouldDuplicate
+                    ? cardsHtml + reels.map((item, idx) => buildReelCardHtml(item, idx)).join('')
+                    : cardsHtml;
+
+                container.innerHTML = `
+                    <div id="ig-reels-viewport" class="ig-reels-viewport w-full py-3 cursor-grab active:cursor-grabbing">
+                        <div id="ig-reels-track" class="flex gap-4 md:gap-5 w-max px-1">
+                            ${trackHtml}
+                        </div>
+                    </div>
+                `;
+
+                const viewport = document.getElementById('ig-reels-viewport');
+                const track = document.getElementById('ig-reels-track');
+                if (viewport && track) {
+                    if (shouldDuplicate) {
+                        requestAnimationFrame(() => {
+                            viewport.setAttribute('data-loop-half', String(Math.floor(track.scrollWidth / 2)));
+                        });
+                    }
+                    viewport.addEventListener('mouseenter', () => { igAutoScrollPaused = true; });
+                    viewport.addEventListener('mouseleave', () => { igAutoScrollPaused = false; });
+                    viewport.addEventListener('touchstart', () => { igAutoScrollPaused = true; }, { passive: true });
+                    viewport.addEventListener('touchend', () => { setTimeout(() => { igAutoScrollPaused = false; }, 2200); }, { passive: true });
+                }
+
+                syncReelsPlaybackState();
+                startReelsAutoScroll();
+                return;
+            }
+
+            // Graceful state before Behold JSON URL / Instagram Graph API Token / Widget Code is connected
+            if (prevBtn) prevBtn.classList.add('hidden');
+            if (nextBtn) nextBtn.classList.add('hidden');
+            if (badge) badge.textContent = 'Connect Feed in Admin for Auto-Sync';
+
+            container.innerHTML = `
+                <div class="max-w-4xl mx-auto bg-[#0d0d0d] border border-white/10 site-card p-8 md:p-12 text-center shadow-2xl">
+                    <div class="w-16 h-16 mx-auto mb-6 rounded-full bg-gradient-to-tr from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] p-[2px]">
+                        <div class="w-full h-full rounded-full bg-black flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="text-white"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+                        </div>
+                    </div>
+                    <h3 class="text-xl md:text-2xl uppercase tracking-widest text-white font-light mb-3">Watch Our Latest Home Theatre Reels</h3>
+                    <p class="text-gray-400 text-sm font-light max-w-xl mx-auto leading-relaxed mb-8">
+                        Explore behind-the-scenes builds, acoustic transformations, and completed luxury private cinemas on <strong class="text-white">@eyvox_global</strong>.
+                    </p>
+                    <a href="https://www.instagram.com/eyvox_global/reels/" target="_blank" rel="noopener noreferrer" class="site-btn inline-flex items-center gap-3 px-8 py-4 bg-accent text-black hover:bg-white uppercase tracking-[0.2em] text-xs font-bold transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                        Watch Reels on Instagram
+                    </a>
                 </div>
             `;
         }
 
-        function renderInstagramEmbedFallback(link) {
-            const parsed = parseInstagramUrl(link);
-            // Never load an iframe for unresolved /share/ links (Instagram always renders a broken-link error box for them)
-            if (parsed && !parsed.isShareLink && parsed.iframeUrl) {
-                return `
-                    ${renderInstagramStyledFallback()}
-                    <div class="insta-embed-scaler" data-insta-scaler="1">
-                        <iframe src="${escHtml(parsed.iframeUrl)}" scrolling="no" allowtransparency="true" title="Instagram Post"></iframe>
-                    </div>
-                `;
-            }
-            return renderInstagramStyledFallback();
-        }
+        async function syncInstagramFeed(forceRefresh = false) {
+            const cfg = { ...DEFAULT_INSTAGRAM_FEED, ...(appState.instagramFeedConfig || {}) };
+            appState.instagramSyncError = '';
 
-        function renderInstagramVisual(link, cachedImage) {
-            if (cachedImage && cachedImage.trim() !== '') {
-                const safeSrc = toSafeImageUrl(cachedImage);
-                return `<img src="${escHtml(safeSrc)}" referrerpolicy="no-referrer" onerror="window.handleInstaImgError(this, '${escHtml(link || '')}')" alt="Instagram Post" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-85 group-hover:opacity-100" />`;
-            }
-            const parsed = parseInstagramUrl(link);
-            const hydrateUrl = parsed ? parsed.originalUrl : '';
-            const hydrateAttr = hydrateUrl ? ` data-insta-hydrate="${escHtml(hydrateUrl)}"` : '';
-            return `<div class="w-full h-full relative"${hydrateAttr}>${renderInstagramEmbedFallback(link)}</div>`;
-        }
-
-        // If an older CDN image expires or is blocked, seamlessly switch to live auto-fetched thumbnail or embed
-        window.handleInstaImgError = async (imgEl, link) => {
-            imgEl.onerror = null;
-            const parent = imgEl.parentElement;
-            if (!parent) return;
-            const freshUrl = await fetchInstagramThumbnail(link);
-            if (freshUrl && freshUrl !== imgEl.src) {
-                const tester = new Image();
-                tester.referrerPolicy = 'no-referrer';
-                tester.onload = () => {
-                    if (document.body.contains(imgEl)) imgEl.src = freshUrl;
-                };
-                tester.onerror = () => {
-                    if (document.body.contains(parent)) {
-                        parent.innerHTML = renderInstagramEmbedFallback(link);
-                        scaleInstaEmbeds();
-                    }
-                };
-                tester.src = freshUrl;
+            if (cfg.mode === 'embed') {
+                renderInstagramFeedSection();
                 return;
             }
-            parent.innerHTML = renderInstagramEmbedFallback(link);
-            scaleInstaEmbeds();
-        };
 
-        // Background upgrade for any rendered Instagram card missing a cached image (preloads before replacing embed)
-        function hydrateMissingInstaCards() {
-            document.querySelectorAll('[data-insta-hydrate]').forEach(async (el) => {
-                const url = el.getAttribute('data-insta-hydrate');
-                el.removeAttribute('data-insta-hydrate');
-                const imgUrl = await fetchInstagramThumbnail(url);
-                if (!imgUrl || !document.body.contains(el)) return;
-                const tester = new Image();
-                tester.referrerPolicy = 'no-referrer';
-                tester.onload = () => {
-                    if (tester.naturalWidth > 0 && document.body.contains(el)) {
-                        el.innerHTML = `<img src="${escHtml(imgUrl)}" referrerpolicy="no-referrer" onerror="window.handleInstaImgError(this, '${escHtml(url)}')" alt="Instagram Post" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-85 group-hover:opacity-100" />`;
+            // Instantly hydrate from local cache while fetching fresh live posts
+            if (!forceRefresh && appState.instagramReels.length === 0) {
+                try {
+                    const cached = JSON.parse(localStorage.getItem(IG_CACHE_KEY) || 'null');
+                    if (cached && cached.sourceKey === (cfg.beholdUrl || cfg.graphToken) && Array.isArray(cached.items) && cached.items.length > 0) {
+                        appState.instagramReels = cached.items;
+                        appState.instagramLastSynced = cached.syncedAt || '';
+                        renderInstagramFeedSection();
                     }
-                };
-                tester.src = imgUrl;
-            });
-        }
+                } catch (_) {}
+            }
 
-        const instaResizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver((entries) => {
-            entries.forEach(entry => {
-                const scaler = entry.target.querySelector('[data-insta-scaler="1"]');
-                if (!scaler) return;
-                const w = entry.contentRect.width;
-                if (w > 0) scaler.style.transform = `scale(${w / 326})`;
-            });
-        }) : null;
+            let rawItems = [];
 
-        function scaleInstaEmbeds() {
-            requestAnimationFrame(() => {
-                document.querySelectorAll('[data-insta-scaler="1"]').forEach(el => {
-                    const parent = el.parentElement;
-                    if (!parent) return;
-                    const w = parent.offsetWidth;
-                    if (w > 0) {
-                        el.style.transform = `scale(${w / 326})`;
+            try {
+                if (cfg.mode === 'behold' && cfg.beholdUrl && cfg.beholdUrl.trim() !== '') {
+                    const res = await fetch(cfg.beholdUrl.trim(), { cache: 'no-store' });
+                    if (!res.ok) throw new Error(`Feed returned HTTP ${res.status}`);
+                    const json = await res.json();
+                    rawItems = Array.isArray(json) ? json : (json.posts || json.data || json.items || []);
+                } else if (cfg.mode === 'graph' && cfg.graphToken && cfg.graphToken.trim() !== '') {
+                    const fields = 'id,caption,media_type,media_product_type,media_url,thumbnail_url,permalink,timestamp';
+                    const limit = Math.min(50, Math.max(12, (Number(cfg.maxItems) || 15) * 2));
+                    const url = `https://graph.instagram.com/me/media?fields=${fields}&limit=${limit}&access_token=${encodeURIComponent(cfg.graphToken.trim())}`;
+                    const res = await fetch(url, { cache: 'no-store' });
+                    const json = await res.json();
+                    if (!res.ok || json.error) {
+                        throw new Error(json?.error?.message || `Instagram Graph API HTTP ${res.status}`);
                     }
-                    if (instaResizeObserver) {
-                        instaResizeObserver.observe(parent);
-                    }
+                    rawItems = json.data || [];
+                } else {
+                    appState.instagramReels = [];
+                    renderInstagramFeedSection();
+                    return;
+                }
+
+                let normalized = rawItems.map(normalizeInstagramPost).filter(Boolean);
+
+                // Sort latest published first
+                normalized.sort((a, b) => {
+                    const ta = a.timestamp ? new Date(a.timestamp).getTime() : 0;
+                    const tb = b.timestamp ? new Date(b.timestamp).getTime() : 0;
+                    return tb - ta;
                 });
-                hydrateMissingInstaCards();
-            });
+
+                // Filter to Reels when Reels-only is enabled (fallback to all posts if account has 0 reels in feed)
+                if (cfg.reelsOnly) {
+                    const onlyReels = normalized.filter(item => item.isReel || item.mediaType === 'VIDEO');
+                    if (onlyReels.length > 0) normalized = onlyReels;
+                }
+
+                const maxCount = Number(cfg.maxItems) || 15;
+                if (maxCount > 0) normalized = normalized.slice(0, maxCount);
+
+                appState.instagramReels = normalized;
+                appState.instagramLastSynced = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                try {
+                    localStorage.setItem(IG_CACHE_KEY, JSON.stringify({
+                        sourceKey: cfg.beholdUrl || cfg.graphToken,
+                        items: normalized,
+                        syncedAt: appState.instagramLastSynced
+                    }));
+                } catch (_) {}
+
+                renderInstagramFeedSection();
+                if (appState.route === 'admin-dashboard' && appState.adminTab === 'instagram') {
+                    renderAdmin();
+                }
+            } catch (err) {
+                console.error('Instagram Feed Sync Error:', err);
+                appState.instagramSyncError = err.message || 'Could not sync Instagram feed.';
+                renderInstagramFeedSection();
+                if (appState.route === 'admin-dashboard' && appState.adminTab === 'instagram') {
+                    renderAdmin();
+                }
+            }
         }
-        window.addEventListener('resize', scaleInstaEmbeds);
 
         function getVideoEmbedHtml(url) {
             if (!url) return '';
@@ -1280,7 +1359,7 @@
 
             window.scrollTo(0,0);
             initScrollReveal();
-            setTimeout(scaleInstaEmbeds, 100);
+            setTimeout(syncReelsPlaybackState, 100);
         };
 
         window.addEventListener('scroll', () => {
@@ -1852,28 +1931,7 @@
                 }
             }
 
-            // 1. Instagram Section - Auto Thumbnail from Link
-            const instaCont = document.getElementById('instagram-grid-container');
-            if (instaCont) {
-                const displayInsta = appState.instagram.slice(0, 6);
-                if(displayInsta.length > 0) {
-                    instaCont.innerHTML = `<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mt-12">
-                        ${displayInsta.map((post, i) => `
-                            <div class="reveal relative group aspect-square overflow-hidden bg-[#111] border border-white/10 site-card" style="transition-delay: ${i*100}ms">
-                                ${renderInstagramVisual(post.link, post.image)}
-                                <a href="${escHtml(post.link || 'https://www.instagram.com/eyvox_global')}" target="_blank" rel="noreferrer" class="absolute inset-0 z-20 bg-accent/85 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center text-black">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
-                                </a>
-                            </div>
-                        `).join('')}
-                    </div>`;
-                } else {
-                    instaCont.innerHTML = `<div class="mt-12 py-12 border border-white/5 bg-[#0a0a0a] rounded-sm max-w-4xl mx-auto shadow-inner shadow-black/50"><p class="text-gray-500 font-light italic text-sm tracking-widest uppercase">Instagram posts will appear here once added via Admin.</p></div>`;
-                }
-            }
-
             initScrollReveal();
-            setTimeout(scaleInstaEmbeds, 50);
         }
 
         window.setHeroSlide = (index) => {
@@ -2061,14 +2119,7 @@
                 if(appState.route === 'admin-dashboard' && appState.adminTab === 'testimonials') renderAdmin();
             }, console.error);
 
-            const iRef = collection(db, 'artifacts', appId, 'public', 'data', 'instagram');
-            onSnapshot(iRef, snap => {
-                appState.instagram = snap.docs.map(d => ({id: d.id, ...d.data()}));
-                updateUI();
-                if(appState.route === 'admin-dashboard' && appState.adminTab === 'instagram') renderAdmin();
-            }, console.error);
-
-            // Site Config Listener: Home Sections & Appearance
+            // Site Config Listener: Home Sections, Appearance & Live Instagram Feed
             const cfgRef = collection(db, 'artifacts', appId, 'public', 'data', 'site_config');
             onSnapshot(cfgRef, snap => {
                 snap.docs.forEach(d => {
@@ -2090,6 +2141,13 @@
                         appState.appearance = { ...DEFAULT_APPEARANCE, ...d.data() };
                         applyAppearance(appState.appearance);
                         if (appState.route === 'admin-dashboard' && appState.adminTab === 'appearance' && !appState.appearanceDraft) {
+                            renderAdmin();
+                        }
+                    }
+                    if (d.id === 'instagram_feed') {
+                        appState.instagramFeedConfig = { ...DEFAULT_INSTAGRAM_FEED, ...d.data() };
+                        syncInstagramFeed(true);
+                        if (appState.route === 'admin-dashboard' && appState.adminTab === 'instagram' && !appState.instagramDraft) {
                             renderAdmin();
                         }
                     }
@@ -2135,6 +2193,7 @@
             appState.editingSectionId = null;
             appState.sectionDraft = null;
             appState.appearanceDraft = null;
+            appState.instagramDraft = null;
             document.querySelectorAll('.admin-tab').forEach(el => {
                 if (el.getAttribute('data-tab') === tab) {
                     el.className = "admin-tab uppercase tracking-wider text-xs md:text-sm pb-2 transition-colors border-b-2 border-accent text-white font-bold cursor-pointer";
@@ -2185,163 +2244,58 @@
             }
         };
 
-        let instaFetchTimer = null;
-        let instaFetchPromise = null;
-
         window.adminUpdateField = (field, val) => {
             appState.adminForm.data[field] = val;
-            // Live Instagram auto-thumbnail fetch & preview when pasting link
-            if (appState.adminTab === 'instagram' && field === 'link') {
-                const trimmed = (val || '').trim();
-                appState.adminForm.data.image = '';
-                const previewBox = document.getElementById('insta-live-preview');
-                const statusEl = document.getElementById('insta-fetch-status');
-                const fallbackBox = document.getElementById('insta-manual-fallback');
-                const saveBtn = document.getElementById('insta-save-btn');
-                if (saveBtn) saveBtn.disabled = !trimmed;
-                if (fallbackBox) fallbackBox.classList.add('hidden');
-
-                if (instaFetchTimer) clearTimeout(instaFetchTimer);
-
-                if (!trimmed) {
-                    if (statusEl) statusEl.textContent = '';
-                    if (previewBox) previewBox.innerHTML = `<div class="w-full h-full flex flex-col items-center justify-center text-gray-500 p-4 text-center"><span class="text-xs uppercase tracking-widest">Paste an Instagram Post or Reel URL to preview thumbnail</span></div>`;
-                    return;
-                }
-
-                const parsed = parseInstagramUrl(trimmed);
-                if (!parsed) {
-                    if (statusEl) statusEl.textContent = 'Enter a valid Instagram Post or Reel URL (e.g. instagram.com/p/... or /reel/...)';
-                    if (previewBox) previewBox.innerHTML = renderInstagramStyledFallback();
-                    return;
-                }
-
-                if (statusEl) {
-                    statusEl.textContent = parsed.isShareLink
-                        ? 'Resolving Instagram mobile share link & fetching thumbnail...'
-                        : 'Fetching Instagram thumbnail automatically...';
-                }
-                if (previewBox) {
-                    previewBox.innerHTML = `<div class="w-full h-full flex flex-col items-center justify-center gap-3 text-accent p-4 text-center"><div class="w-6 h-6 border-2 border-accent border-t-transparent rounded-full animate-spin"></div><span class="text-[11px] uppercase tracking-widest text-gray-300">Loading Thumbnail...</span></div>`;
-                }
-
-                instaFetchTimer = setTimeout(() => {
-                    instaFetchPromise = (async () => {
-                        let canonicalLink = trimmed;
-                        if (parsed.isShareLink) {
-                            const resolved = await resolveInstagramShareLink(trimmed);
-                            if (resolved.parsed && resolved.parsed.cleanUrl) {
-                                canonicalLink = resolved.parsed.cleanUrl;
-                                appState.adminForm.data.link = canonicalLink;
-                            }
-                        }
-
-                        const rawThumb = await fetchInstagramThumbnail(canonicalLink);
-                        if ((appState.adminForm.data.link || '').trim() !== trimmed && (appState.adminForm.data.link || '').trim() !== canonicalLink) return;
-
-                        if (rawThumb) {
-                            const permanentUrl = await cacheRemoteImageToCloudinary(rawThumb);
-                            appState.adminForm.data.image = permanentUrl;
-                            const box = document.getElementById('insta-live-preview');
-                            const st = document.getElementById('insta-fetch-status');
-                            const fb = document.getElementById('insta-manual-fallback');
-                            if (box) box.innerHTML = renderInstagramVisual(canonicalLink, permanentUrl);
-                            if (st) st.textContent = '✓ Auto-thumbnail fetched & cached!';
-                            if (fb) fb.classList.add('hidden');
-                        } else {
-                            const box = document.getElementById('insta-live-preview');
-                            const st = document.getElementById('insta-fetch-status');
-                            const fb = document.getElementById('insta-manual-fallback');
-                            if (box) {
-                                box.innerHTML = renderInstagramEmbedFallback(canonicalLink);
-                                setTimeout(scaleInstaEmbeds, 50);
-                            }
-                            if (st) {
-                                st.textContent = parsed.isShareLink
-                                    ? 'Could not resolve mobile /share/ link. Open the post in a browser to copy the /p/... or /reel/... URL, or set a cover image below.'
-                                    : 'Instagram restricted auto-thumbnail for this post (check if Website Embeds are ON in IG settings, or set a cover below).';
-                            }
-                            if (fb) fb.classList.remove('hidden');
-                        }
-                    })();
-                }, 450);
-            }
         };
 
-        // One-click auto-fetch & cache thumbnail for an existing Instagram post in Admin
-        window.adminRefreshInstaThumb = async (id, silent = false) => {
-            const post = appState.instagram.find(x => x.id === id);
-            if (!post || !post.link) return false;
-            if (!silent) showToast("Fetching Instagram thumbnail...", "info");
-
-            const parsed = parseInstagramUrl(post.link);
-            if (parsed) {
-                instaThumbCache.delete(parsed.cleanUrl);
-                instaResolvedUrlCache.delete(parsed.originalUrl);
+        // Instagram Reels Feed Admin Handlers
+        window.igUpdateDraft = (field, val, shouldRerender = false) => {
+            if (!appState.instagramDraft) {
+                appState.instagramDraft = { ...appState.instagramFeedConfig };
             }
-
-            let canonicalLink = post.link;
-            if (parsed && parsed.isShareLink) {
-                const resolved = await resolveInstagramShareLink(post.link);
-                if (resolved.parsed && resolved.parsed.cleanUrl) {
-                    canonicalLink = resolved.parsed.cleanUrl;
-                }
-            }
-
-            const rawThumb = await fetchInstagramThumbnail(canonicalLink);
-            if (!rawThumb) {
-                if (!silent) showToast("Instagram blocked auto-fetch for this link. Try editing with direct /p/ or /reel/ URL.", "error");
-                return false;
-            }
-            const permanentUrl = await cacheRemoteImageToCloudinary(rawThumb);
-            try {
-                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'instagram', id), {
-                    link: canonicalLink,
-                    image: permanentUrl,
-                    autoThumbnail: true
-                });
-                if (!silent) showToast("Instagram thumbnail updated!");
-                return true;
-            } catch (e) {
-                if (!silent) showToast("Update failed: " + e.message, "error");
-                return false;
-            }
+            appState.instagramDraft[field] = val;
+            if (shouldRerender) renderAdmin();
         };
 
-        // Refresh thumbnails for all existing Instagram posts at once
-        window.adminRefreshAllInstaThumbs = async () => {
-            if (!appState.instagram.length) return;
-            showToast(`Refreshing ${appState.instagram.length} Instagram thumbnails...`, "info");
-            let updated = 0;
-            for (const post of appState.instagram) {
-                const ok = await window.adminRefreshInstaThumb(post.id, true);
-                if (ok) updated++;
-            }
-            if (updated > 0) {
-                showToast(`Updated ${updated} of ${appState.instagram.length} thumbnails!`);
-            } else {
-                showToast("Could not auto-fetch. Ensure posts are Public with Website Embeds enabled, or use direct /p/ or /reel/ URLs.", "error");
-            }
-        };
-
-        // One-click auto-fetch & cache thumbnail for existing Instagram posts in Admin
-        window.adminRefreshInstaThumb = async (id) => {
-            const post = appState.instagram.find(x => x.id === id);
-            if (!post || !post.link) return;
-            showToast("Fetching Instagram thumbnail...", "info");
-            instaThumbCache.delete(parseInstagramUrl(post.link)?.cleanUrl || '');
-            const rawThumb = await fetchInstagramThumbnail(post.link);
-            if (!rawThumb) {
-                showToast("Could not extract direct image; using live embed.", "info");
+        window.igSaveFeedConfig = async () => {
+            if (!db || !user) {
+                showToast("Firebase not connected.", "error");
                 return;
             }
-            const permanentUrl = await cacheRemoteImageToCloudinary(rawThumb);
+            const toSave = { ...DEFAULT_INSTAGRAM_FEED, ...(appState.instagramDraft || appState.instagramFeedConfig) };
             try {
-                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'instagram', id), { image: permanentUrl, autoThumbnail: true });
-                showToast("Instagram thumbnail updated!");
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'site_config', 'instagram_feed'), {
+                    ...toSave,
+                    updatedAt: new Date().toISOString()
+                });
+                appState.instagramFeedConfig = { ...toSave };
+                appState.instagramDraft = null;
+                showToast("Instagram Feed settings saved! Syncing Reels...", "info");
+                await syncInstagramFeed(true);
+                if (!appState.instagramSyncError) {
+                    showToast("Instagram Reels Feed synced successfully!");
+                } else {
+                    showToast("Sync warning: " + appState.instagramSyncError, "error");
+                }
+                renderAdmin();
             } catch (e) {
-                showToast("Update failed: " + e.message, "error");
+                console.error("Instagram Feed save failed:", e);
+                showToast("Save failed: " + e.message, "error");
             }
+        };
+
+        window.igSyncNow = async () => {
+            if (appState.instagramDraft) {
+                appState.instagramFeedConfig = { ...DEFAULT_INSTAGRAM_FEED, ...appState.instagramDraft };
+            }
+            showToast("Syncing latest Reels from @eyvox_global...", "info");
+            await syncInstagramFeed(true);
+            if (appState.instagramSyncError) {
+                showToast("Sync failed: " + appState.instagramSyncError, "error");
+            } else {
+                showToast(`Synced ${appState.instagramReels.length} latest Reels!`);
+            }
+            renderAdmin();
         };
         
         window.adminSave = async (colName) => {
@@ -2357,27 +2311,6 @@
             try {
                 if (appState.adminForm.data.images) {
                     appState.adminForm.data.images = appState.adminForm.data.images.filter(img => img && img.trim() !== '');
-                }
-
-                // Instagram: validate link and ensure auto-thumbnail fetch completes before saving
-                if (colName === 'instagram') {
-                    const linkVal = (appState.adminForm.data.link || '').trim();
-                    if (!linkVal) {
-                        showToast("Please paste an Instagram link.", "error");
-                        return;
-                    }
-                    if (instaFetchPromise) {
-                        showToast("Finalizing thumbnail...", "info");
-                        try { await instaFetchPromise; } catch (_) {}
-                    }
-                    if (!appState.adminForm.data.image) {
-                        const rawThumb = await fetchInstagramThumbnail(linkVal);
-                        if (rawThumb) {
-                            appState.adminForm.data.image = await cacheRemoteImageToCloudinary(rawThumb);
-                        }
-                    }
-                    appState.adminForm.data.link = linkVal;
-                    appState.adminForm.data.autoThumbnail = true;
                 }
 
                 const ref = collection(db, 'artifacts', appId, 'public', 'data', colName);
@@ -2427,7 +2360,6 @@
             if(colName==='projects') item = appState.projects.find(x=>x.id===id);
             if(colName==='gallery') item = appState.gallery.find(x=>x.id===id);
             if(colName==='testimonials') item = appState.testimonials.find(x=>x.id===id);
-            if(colName==='instagram') item = appState.instagram.find(x=>x.id===id);
             if(!item) return;
             appState.adminForm = { editingId: id, data: JSON.parse(JSON.stringify(item)) };
             renderAdmin();
@@ -2439,13 +2371,8 @@
             if(colName==='projects') item = appState.projects.find(x=>x.id===id);
             if(colName==='gallery') item = appState.gallery.find(x=>x.id===id);
             if(colName==='testimonials') item = appState.testimonials.find(x=>x.id===id);
-            if(colName==='instagram') item = appState.instagram.find(x=>x.id===id);
             if(!item) return;
 
-            if (colName === 'instagram' && item.link) {
-                window.open(item.link, '_blank');
-                return;
-            }
             if(colName==='projects' && item.images && item.images.length > 0) {
                  window.openLightbox(encodeURIComponent(JSON.stringify(item.images)), 0);
             } else if (item.image) {
@@ -3491,52 +3418,155 @@
                     </div>
                 `;
             } else if (tab === 'instagram') {
-                const linkVal = fData.link || '';
-                const showManualFallback = Boolean(linkVal && !fData.image);
+                const cfg = appState.instagramDraft || appState.instagramFeedConfig;
+                const reels = appState.instagramReels || [];
                 area.innerHTML = `
-                    <div class="grid md:grid-cols-3 gap-12">
-                        <div class="md:col-span-1 bg-[#111] p-8 border border-white/5 space-y-4 h-fit shadow-xl">
-                            <h3 class="text-xl uppercase tracking-widest mb-2 text-accent">${isEdit ? 'Edit' : 'Add'} Instagram</h3>
-                            <p class="text-xs text-gray-400 font-light">Paste any public Instagram Post or Reel URL (e.g. <span class="text-gray-300">instagram.com/p/...</span> or <span class="text-gray-300">/reel/...</span>). The thumbnail loads automatically.</p>
-                            <input placeholder="https://www.instagram.com/p/... or /reel/..." class="w-full bg-black p-3 border border-white/10 text-white text-sm" value="${escHtml(linkVal)}" oninput="adminUpdateField('link', this.value)" />
-                            <p id="insta-fetch-status" class="text-[11px] text-accent min-h-[16px] leading-relaxed">${fData.image ? '✓ Thumbnail ready' : ''}</p>
-                            <div id="insta-live-preview" class="relative w-full aspect-square bg-black border border-white/10 overflow-hidden">
-                                ${linkVal ? renderInstagramVisual(linkVal, fData.image) : `<div class="w-full h-full flex flex-col items-center justify-center text-gray-500 p-4 text-center"><span class="text-xs uppercase tracking-widest">Paste an Instagram Post or Reel URL to preview thumbnail</span></div>`}
+                    <div class="grid lg:grid-cols-12 gap-10">
+                        <div class="lg:col-span-6 bg-[#111] p-6 md:p-8 border border-white/10 space-y-6 shadow-xl h-fit">
+                            <div>
+                                <h3 class="text-xl uppercase tracking-widest text-accent">Auto-Sync Instagram Reels Feed</h3>
+                                <p class="text-xs text-gray-400 mt-1 leading-relaxed">
+                                    Automatically fetches your latest published Reels from <strong class="text-white">@eyvox_global</strong> with auto-scroll, inline video auto-play, click-to-open Instagram playback, and automatic syncing for new posts.
+                                </p>
                             </div>
-                            <div id="insta-manual-fallback" class="${showManualFallback ? '' : 'hidden'} pt-2 border-t border-white/10 space-y-2">
-                                <p class="text-[11px] text-gray-400">Optional fallback if Instagram blocks this post:</p>
-                                <label class="block text-center text-[11px] uppercase tracking-widest border border-dashed border-white/25 p-2.5 cursor-pointer hover:border-accent text-gray-300 transition-colors">
-                                    <input type="file" class="hidden" accept="image/*" onchange="adminUpload(this, 'image')" />
-                                    <span>Upload Cover Image</span>
-                                </label>
+
+                            <div class="space-y-2">
+                                <label class="text-xs uppercase tracking-widest text-accent font-bold block">1. Select Auto-Sync Source</label>
+                                <div class="grid sm:grid-cols-3 gap-2">
+                                    <button type="button" onclick="window.igUpdateDraft('mode', 'behold', true)" class="p-3 border text-left transition-all cursor-pointer ${cfg.mode === 'behold' ? 'border-accent bg-accent/10 text-white' : 'border-white/10 bg-black text-gray-400 hover:border-white/30'}">
+                                        <div class="text-xs font-bold uppercase tracking-wider">Behold / JSON</div>
+                                        <div class="text-[10px] text-gray-400 mt-1">Easiest & Free Auto-Sync</div>
+                                    </button>
+                                    <button type="button" onclick="window.igUpdateDraft('mode', 'graph', true)" class="p-3 border text-left transition-all cursor-pointer ${cfg.mode === 'graph' ? 'border-accent bg-accent/10 text-white' : 'border-white/10 bg-black text-gray-400 hover:border-white/30'}">
+                                        <div class="text-xs font-bold uppercase tracking-wider">Meta Graph API</div>
+                                        <div class="text-[10px] text-gray-400 mt-1">Direct Instagram Token</div>
+                                    </button>
+                                    <button type="button" onclick="window.igUpdateDraft('mode', 'embed', true)" class="p-3 border text-left transition-all cursor-pointer ${cfg.mode === 'embed' ? 'border-accent bg-accent/10 text-white' : 'border-white/10 bg-black text-gray-400 hover:border-white/30'}">
+                                        <div class="text-xs font-bold uppercase tracking-wider">Widget Code</div>
+                                        <div class="text-[10px] text-gray-400 mt-1">Elfsight / Embed HTML</div>
+                                    </button>
+                                </div>
                             </div>
-                            <div class="flex gap-4 pt-2">
-                                <button id="insta-save-btn" onclick="adminSave('instagram')" class="flex-1 bg-accent text-black p-3 uppercase font-bold cursor-pointer hover:bg-white transition-colors" ${!linkVal.trim() ? 'disabled style="opacity:0.4"' : ''}>${isEdit ? 'Update' : 'Save'}</button>
-                                ${isEdit ? `<button onclick="setAdminTab('instagram')" class="border border-white/30 p-3 uppercase hover:text-accent transition-colors cursor-pointer">Cancel</button>` : ''}
-                            </div>
-                        </div>
-                        <div class="md:col-span-2">
-                            <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
-                                <h3 class="text-xl uppercase tracking-widest">Instagram Posts (${appState.instagram.length})</h3>
-                                ${appState.instagram.length > 0 ? `<button onclick="window.adminRefreshAllInstaThumbs()" class="px-4 py-2 border border-accent/60 text-accent hover:bg-accent hover:text-black text-xs uppercase tracking-widest font-semibold transition-colors cursor-pointer">↻ Refresh All Thumbnails</button>` : ''}
-                            </div>
-                            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-                                ${appState.instagram.map(g => `
-                                    <div class="relative group aspect-square bg-[#111] border border-white/10 overflow-hidden">
-                                        ${renderInstagramVisual(g.link, g.image)}
-                                        <div class="absolute inset-0 z-20 bg-black/90 flex flex-col items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <button onclick="window.adminView('instagram', '${g.id}')" class="px-3 py-1.5 border border-green-500 text-green-400 uppercase text-[11px] font-bold hover:bg-green-500 hover:text-white cursor-pointer w-28">Open Link</button>
-                                            <button onclick="window.adminRefreshInstaThumb('${g.id}')" class="px-3 py-1.5 border border-accent text-accent uppercase text-[11px] font-bold hover:bg-accent hover:text-black cursor-pointer w-28">↻ Thumb</button>
-                                            <button onclick="adminEdit('instagram', '${g.id}')" class="px-3 py-1.5 border border-blue-500 text-blue-400 uppercase text-[11px] font-bold hover:bg-blue-500 hover:text-white cursor-pointer w-28">Edit</button>
-                                            <button onclick="adminDelete('instagram', '${g.id}')" class="px-3 py-1.5 border border-red-500 text-red-500 uppercase text-[11px] font-bold hover:bg-red-500 hover:text-white cursor-pointer w-28">Delete</button>
+
+                            ${cfg.mode === 'behold' ? `
+                                <div class="space-y-3 bg-black/60 p-4 border border-white/10">
+                                    <label class="text-xs uppercase tracking-widest text-gray-300 font-semibold block">Behold.so / Feedframer JSON Feed URL</label>
+                                    <input placeholder="https://feeds.behold.so/YOUR_FEED_ID" class="w-full bg-black p-3 border border-white/15 text-white text-sm focus:border-accent focus:outline-none" value="${escHtml(cfg.beholdUrl || '')}" oninput="window.igUpdateDraft('beholdUrl', this.value)" />
+                                    <div class="text-[11px] text-gray-400 space-y-1.5 leading-relaxed pt-1">
+                                        <p class="text-accent uppercase tracking-wider font-semibold">Quick 2-Minute Setup (Auto-syncs forever):</p>
+                                        <p>1. Sign in free at <a href="https://behold.so" target="_blank" rel="noopener noreferrer" class="underline text-white hover:text-accent">behold.so</a> (or <a href="https://feedframer.com" target="_blank" rel="noopener noreferrer" class="underline text-white hover:text-accent">feedframer.com</a>) and connect <strong class="text-white">@eyvox_global</strong>.</p>
+                                        <p>2. Create a new <strong>JSON Feed</strong> and copy the Feed URL.</p>
+                                        <p>3. Paste the URL above and click <strong>Save & Sync Feed</strong>.</p>
+                                    </div>
+                                </div>
+                            ` : ''}
+
+                            ${cfg.mode === 'graph' ? `
+                                <div class="space-y-3 bg-black/60 p-4 border border-white/10">
+                                    <label class="text-xs uppercase tracking-widest text-gray-300 font-semibold block">Instagram Long-Lived Access Token</label>
+                                    <textarea rows="3" placeholder="IGAA..." class="w-full bg-black p-3 border border-white/15 text-white text-xs font-mono focus:border-accent focus:outline-none" oninput="window.igUpdateDraft('graphToken', this.value)">${escHtml(cfg.graphToken || '')}</textarea>
+                                    <p class="text-[11px] text-gray-400 leading-relaxed">
+                                        Fetches directly from <code class="text-gray-300">graph.instagram.com/me/media</code> sorted newest first. Auto-plays all eligible Reels inline and opens Instagram on click.
+                                    </p>
+                                </div>
+                            ` : ''}
+
+                            ${cfg.mode === 'embed' ? `
+                                <div class="space-y-3 bg-black/60 p-4 border border-white/10">
+                                    <label class="text-xs uppercase tracking-widest text-gray-300 font-semibold block">Third-Party Widget Embed Code (HTML / Script)</label>
+                                    <textarea rows="5" placeholder="Paste your Instagram widget embed code here..." class="w-full bg-black p-3 border border-white/15 text-white text-xs font-mono focus:border-accent focus:outline-none" oninput="window.igUpdateDraft('embedCode', this.value)">${escHtml(cfg.embedCode || '')}</textarea>
+                                    <p class="text-[11px] text-gray-400">Paste any Instagram Reels widget embed code from Behold, Elfsight, SociableKIT, Tagembed, or SnapWidget.</p>
+                                </div>
+                            ` : ''}
+
+                            ${cfg.mode !== 'embed' ? `
+                                <div class="space-y-4 pt-2 border-t border-white/10">
+                                    <label class="text-xs uppercase tracking-widest text-accent font-bold block">2. Playback & Auto-Scroll Controls</label>
+                                    <div class="grid sm:grid-cols-2 gap-3">
+                                        <label class="flex items-center gap-3 bg-black p-3 border border-white/10 cursor-pointer">
+                                            <input type="checkbox" ${cfg.reelsOnly !== false ? 'checked' : ''} onchange="window.igUpdateDraft('reelsOnly', this.checked)" class="w-4 h-4 accent-accent" />
+                                            <span class="text-xs uppercase tracking-wider text-gray-200">Reels Only (Latest First)</span>
+                                        </label>
+                                        <label class="flex items-center gap-3 bg-black p-3 border border-white/10 cursor-pointer">
+                                            <input type="checkbox" ${cfg.autoPlay !== false ? 'checked' : ''} onchange="window.igUpdateDraft('autoPlay', this.checked)" class="w-4 h-4 accent-accent" />
+                                            <span class="text-xs uppercase tracking-wider text-gray-200">Auto-Play Videos</span>
+                                        </label>
+                                        <label class="flex items-center gap-3 bg-black p-3 border border-white/10 cursor-pointer">
+                                            <input type="checkbox" ${cfg.autoScroll !== false ? 'checked' : ''} onchange="window.igUpdateDraft('autoScroll', this.checked)" class="w-4 h-4 accent-accent" />
+                                            <span class="text-xs uppercase tracking-wider text-gray-200">Auto-Scroll Carousel</span>
+                                        </label>
+                                        <div class="bg-black p-2.5 border border-white/10 flex items-center justify-between gap-2">
+                                            <span class="text-xs uppercase tracking-wider text-gray-400">Speed</span>
+                                            <select class="bg-[#111] p-1.5 border border-white/10 text-white text-xs" onchange="window.igUpdateDraft('autoScrollSpeed', this.value)">
+                                                <option value="slow" ${cfg.autoScrollSpeed === 'slow' ? 'selected' : ''}>Slow</option>
+                                                <option value="medium" ${cfg.autoScrollSpeed === 'medium' || !cfg.autoScrollSpeed ? 'selected' : ''}>Medium</option>
+                                                <option value="fast" ${cfg.autoScrollSpeed === 'fast' ? 'selected' : ''}>Fast</option>
+                                            </select>
                                         </div>
                                     </div>
-                                `).join('')}
+                                    <div class="flex items-center justify-between bg-black p-3 border border-white/10">
+                                        <span class="text-xs uppercase tracking-wider text-gray-300">Maximum Reels to Display</span>
+                                        <select class="bg-[#111] p-1.5 border border-white/10 text-white text-xs" onchange="window.igUpdateDraft('maxItems', Number(this.value))">
+                                            <option value="8" ${Number(cfg.maxItems) === 8 ? 'selected' : ''}>8 Latest</option>
+                                            <option value="12" ${Number(cfg.maxItems) === 12 ? 'selected' : ''}>12 Latest</option>
+                                            <option value="15" ${Number(cfg.maxItems) === 15 || !cfg.maxItems ? 'selected' : ''}>15 Latest</option>
+                                            <option value="25" ${Number(cfg.maxItems) === 25 ? 'selected' : ''}>25 Latest</option>
+                                            <option value="50" ${Number(cfg.maxItems) === 50 ? 'selected' : ''}>All (Up to 50)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            ` : ''}
+
+                            ${appState.instagramSyncError ? `
+                                <div class="p-3 bg-red-950/60 border border-red-500/40 text-red-200 text-xs leading-relaxed">
+                                    <strong>Sync Error:</strong> ${escHtml(appState.instagramSyncError)}
+                                </div>
+                            ` : ''}
+
+                            <div class="flex flex-wrap gap-3 pt-2">
+                                <button type="button" onclick="window.igSaveFeedConfig()" class="flex-1 bg-accent text-black px-6 py-3.5 uppercase tracking-widest text-xs font-bold hover:bg-white transition-colors cursor-pointer">Save & Sync Feed</button>
+                                ${cfg.mode !== 'embed' ? `<button type="button" onclick="window.igSyncNow()" class="px-5 py-3.5 border border-white/25 text-xs uppercase tracking-widest hover:border-accent hover:text-accent transition-colors cursor-pointer">↻ Test Sync</button>` : ''}
                             </div>
+                        </div>
+
+                        <div class="lg:col-span-6 space-y-4">
+                            <div class="flex flex-wrap justify-between items-center gap-3">
+                                <div>
+                                    <h3 class="text-xl uppercase tracking-widest">Live Synced Reels (${reels.length})</h3>
+                                    <p class="text-xs text-gray-500 mt-0.5">${appState.instagramLastSynced ? `Last synced at ${escHtml(appState.instagramLastSynced)} • Auto-refreshes every 10 min` : 'Connect a feed source on the left to sync Reels automatically.'}</p>
+                                </div>
+                                <a href="https://www.instagram.com/eyvox_global/reels/" target="_blank" rel="noopener noreferrer" class="text-xs uppercase tracking-widest text-accent hover:underline">Open @eyvox_global ↗</a>
+                            </div>
+
+                            ${cfg.mode === 'embed' ? `
+                                <div class="bg-[#111] border border-white/10 p-8 text-center text-gray-400 text-sm">
+                                    Third-party widget embed mode is active. Click <strong>View Site</strong> above to inspect your live embedded Instagram widget.
+                                </div>
+                            ` : reels.length > 0 ? `
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                                    ${reels.slice(0, 9).map((r, i) => `
+                                        <a href="${escHtml(r.permalink)}" target="_blank" rel="noopener noreferrer" class="relative aspect-[9/16] bg-[#111] border border-white/10 overflow-hidden group block">
+                                            ${r.videoUrl
+                                                ? `<video src="${escHtml(r.videoUrl)}" ${r.thumbUrl ? `poster="${escHtml(r.thumbUrl)}"` : ''} muted loop playsinline autoplay class="w-full h-full object-cover"></video>`
+                                                : `<img src="${escHtml(r.thumbUrl || FALLBACK_IMG)}" referrerpolicy="no-referrer" onerror="${onErrStr}" class="w-full h-full object-cover" />`}
+                                            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/60 to-transparent p-3">
+                                                <div class="text-[10px] uppercase tracking-widest text-accent font-bold">${i === 0 ? '★ Latest Reel' : formatRelativeTime(r.timestamp)}</div>
+                                                ${r.caption ? `<p class="text-[11px] text-gray-200 line-clamp-1 mt-0.5">${escHtml(r.caption)}</p>` : ''}
+                                            </div>
+                                        </a>
+                                    `).join('')}
+                                </div>
+                            ` : `
+                                <div class="bg-[#111] border border-dashed border-white/15 p-10 text-center space-y-3">
+                                    <p class="text-sm uppercase tracking-widest text-gray-300">No Live Feed Connected Yet</p>
+                                    <p class="text-xs text-gray-500 max-w-md mx-auto leading-relaxed">
+                                        Paste your free <strong>Behold.so JSON Feed URL</strong> (or Instagram Graph API token / Widget Embed code) on the left and click <strong>Save & Sync Feed</strong>. Your latest Reels from <strong>@eyvox_global</strong> will automatically sync, auto-scroll, and auto-play on your website.
+                                    </p>
+                                </div>
+                            `}
                         </div>
                     </div>
                 `;
-                setTimeout(scaleInstaEmbeds, 50);
             } else if (tab === 'testimonials') {
                 area.innerHTML = `
                     <div class="grid md:grid-cols-3 gap-12">
@@ -3747,6 +3777,10 @@
         window.onload = () => {
             applyAppearance(appState.appearance);
             renderHomePage();
+            renderInstagramFeedSection();
+            syncInstagramFeed(false);
+            // Automatically re-sync new Instagram Reels every 10 minutes
+            setInterval(() => syncInstagramFeed(true), 10 * 60 * 1000);
         };
     </script>
 </body>
