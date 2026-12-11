@@ -789,17 +789,37 @@
             });
         }
 
-        // Parse any Instagram Post, Reel, or TV link (with or without username in path)
+        // Parse any Instagram Post, Reel, TV, or Mobile /share/ link
         function parseInstagramUrl(url) {
             if (!url) return null;
-            const match = url.trim().match(/(?:instagram\.com|instagr\.am)\/(?:[^\/?#]+\/)?(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/i);
+            const trimmed = url.trim();
+
+            // 1. Detect Instagram mobile app /share/ redirect links (these are NOT post shortcodes!)
+            const shareMatch = trimmed.match(/(?:instagram\.com|instagr\.am)\/share\/(?:(p|reel|reels|tv)\/)?([A-Za-z0-9_-]+)/i);
+            if (shareMatch) {
+                const rawType = (shareMatch[1] || 'p').toLowerCase();
+                return {
+                    isShareLink: true,
+                    type: rawType === 'reels' ? 'reel' : rawType,
+                    code: shareMatch[2],
+                    originalUrl: trimmed,
+                    cleanUrl: trimmed.split('?')[0]
+                };
+            }
+
+            // 2. Standard /p/, /reel/, /reels/, /tv/ URLs (with or without username in path)
+            const match = trimmed.match(/(?:instagram\.com|instagr\.am)\/(?:(?!share\/)[^\/?#]+\/)?(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/i);
             if (!match) return null;
             const rawType = match[1].toLowerCase();
             const type = (rawType === 'reel' || rawType === 'reels') ? 'reel' : rawType;
             return {
+                isShareLink: false,
                 type,
                 code: match[2],
-                cleanUrl: `https://www.instagram.com/${type}/${match[2]}/`
+                originalUrl: trimmed,
+                cleanUrl: `https://www.instagram.com/${type}/${match[2]}/`,
+                embedCaptionedUrl: `https://www.instagram.com/p/${match[2]}/embed/captioned/`,
+                iframeUrl: `https://www.instagram.com/p/${match[2]}/embed/`
             };
         }
 
@@ -814,96 +834,219 @@
             return trimmed;
         }
 
-        function extractThumbFromIgHtml(html) {
+        function isUsableIgImageUrl(u) {
+            if (!u || !/^https?:\/\//i.test(u)) return false;
+            const lower = u.toLowerCase();
+            if (lower.includes('rsrc.php') || lower.includes('instagram.com/static/') || lower.includes('static.cdninstagram.com')) return false;
+            if (lower.includes('s150x150') || lower.includes('s100x100') || lower.includes('profile_pic')) return false;
+            return true;
+        }
+
+        function extractCanonicalIgUrl(html) {
             if (!html) return null;
             const patterns = [
-                /class="EmbeddedMediaImage"[^>]*src="([^"]+)"/i,
-                /src="([^"]+)"[^>]*class="EmbeddedMediaImage"/i,
-                /"display_url"\s*:\s*"([^"]+)"/i,
-                /"thumbnail_src"\s*:\s*"([^"]+)"/i,
-                /property="og:image"\s+content="([^"]+)"/i,
-                /content="([^"]+)"\s+property="og:image"/i
+                /<link[^>]*rel="canonical"[^>]*href="(https:\/\/www\.instagram\.com\/[^"]+)"/i,
+                /<meta[^>]*property="og:url"[^>]*content="(https:\/\/www\.instagram\.com\/[^"]+)"/i,
+                /https:\/\/www\.instagram\.com\/(?:p|reel|tv)\/[A-Za-z0-9_-]+\/?/i
             ];
             for (const rx of patterns) {
                 const m = html.match(rx);
-                if (m && m[1]) {
-                    const cleaned = m[1]
-                        .replace(/&amp;/g, '&')
-                        .replace(/\\u0026/g, '&')
-                        .replace(/\\\//g, '/');
-                    if (!cleaned.includes('static.cdninstagram.com/rsrc.php') && !cleaned.includes('instagram.com/static/')) {
-                        return cleaned;
+                const candidate = m ? (m[1] || m[0]) : null;
+                if (candidate && !candidate.includes('/share/')) {
+                    const parsed = parseInstagramUrl(candidate);
+                    if (parsed && !parsed.isShareLink) return parsed;
+                }
+            }
+            return null;
+        }
+
+        function extractThumbFromIgHtml(html) {
+            if (!html) return null;
+            const decodeUrl = (raw) => raw
+                .replace(/&amp;/g, '&')
+                .replace(/\\u0026/g, '&')
+                .replace(/\\\//g, '/');
+
+            const patterns = [
+                /<img[^>]*class="[^"]*EmbeddedMediaImage[^"]*"[^>]*src="([^"]+)"/i,
+                /<img[^>]*src="([^"]+)"[^>]*class="[^"]*EmbeddedMediaImage[^"]*"/i,
+                /"display_url"\s*:\s*"([^"]+)"/i,
+                /"thumbnail_src"\s*:\s*"([^"]+)"/i,
+                /"thumbnail_url"\s*:\s*"([^"]+)"/i,
+                /<meta[^>]*property="og:image"[^>]*content="([^"]+)"/i,
+                /<meta[^>]*content="([^"]+)"[^>]*property="og:image"/i,
+                /<meta[^>]*name="twitter:image"[^>]*content="([^"]+)"/i,
+                /<img[^>]*src="(https:\/\/scontent[^"]+)"/ig,
+                /(https:\/\/scontent[^\s"'<>\\)]+)/ig
+            ];
+            for (const rx of patterns) {
+                if (rx.global) {
+                    let m;
+                    while ((m = rx.exec(html)) !== null) {
+                        const cleaned = decodeUrl(m[1]);
+                        if (isUsableIgImageUrl(cleaned)) return cleaned;
+                    }
+                } else {
+                    const m = html.match(rx);
+                    if (m && m[1]) {
+                        const cleaned = decodeUrl(m[1]);
+                        if (isUsableIgImageUrl(cleaned)) return cleaned;
                     }
                 }
             }
             return null;
         }
 
-        // Automatically extract the real thumbnail image URL from a public Instagram Post/Reel link
+        // Resolve mobile /share/ links to canonical /p/ or /reel/ URLs and extract thumbnail
         const instaThumbCache = new Map();
+        const instaResolvedUrlCache = new Map();
+
+        async function resolveInstagramShareLink(shareUrl) {
+            if (instaResolvedUrlCache.has(shareUrl)) return instaResolvedUrlCache.get(shareUrl);
+
+            // 1. Try Microlink (follows HTTP 302 redirects and returns canonical url + og:image)
+            try {
+                const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(shareUrl)}`);
+                if (res.ok) {
+                    const json = await res.json();
+                    const finalUrl = json?.data?.url;
+                    const imgUrl = json?.data?.image?.url;
+                    const parsedFinal = finalUrl ? parseInstagramUrl(finalUrl) : null;
+                    const result = {
+                        parsed: (parsedFinal && !parsedFinal.isShareLink) ? parsedFinal : null,
+                        thumb: isUsableIgImageUrl(imgUrl) ? toSafeImageUrl(imgUrl) : null
+                    };
+                    if (result.parsed || result.thumb) {
+                        instaResolvedUrlCache.set(shareUrl, result);
+                        return result;
+                    }
+                }
+            } catch (e) { /* continue */ }
+
+            // 2. Try AllOrigins JSON wrapper (returns final redirected URL in status.url)
+            try {
+                const res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(shareUrl)}`);
+                if (res.ok) {
+                    const json = await res.json();
+                    const finalUrl = json?.status?.url;
+                    const html = json?.contents || '';
+                    const parsedFinal = (finalUrl ? parseInstagramUrl(finalUrl) : null) || extractCanonicalIgUrl(html);
+                    const extracted = extractThumbFromIgHtml(html);
+                    const result = {
+                        parsed: (parsedFinal && !parsedFinal.isShareLink) ? parsedFinal : null,
+                        thumb: extracted ? toSafeImageUrl(extracted) : null
+                    };
+                    if (result.parsed || result.thumb) {
+                        instaResolvedUrlCache.set(shareUrl, result);
+                        return result;
+                    }
+                }
+            } catch (e) { /* continue */ }
+
+            // 3. Try CodeTabs proxy
+            try {
+                const res = await fetch(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(shareUrl)}`);
+                if (res.ok) {
+                    const html = await res.text();
+                    const parsedFinal = extractCanonicalIgUrl(html);
+                    const extracted = extractThumbFromIgHtml(html);
+                    const result = {
+                        parsed: parsedFinal,
+                        thumb: extracted ? toSafeImageUrl(extracted) : null
+                    };
+                    if (result.parsed || result.thumb) {
+                        instaResolvedUrlCache.set(shareUrl, result);
+                        return result;
+                    }
+                }
+            } catch (e) { /* continue */ }
+
+            return { parsed: null, thumb: null };
+        }
+
+        // Automatically extract the real thumbnail image URL from any public Instagram Post/Reel/Share link
         async function fetchInstagramThumbnail(url) {
-            const parsed = parseInstagramUrl(url);
+            let parsed = parseInstagramUrl(url);
             if (!parsed) return null;
-            if (instaThumbCache.has(parsed.cleanUrl)) return instaThumbCache.get(parsed.cleanUrl);
 
-            const isGenericIgAsset = (u) => !u || u.includes('static.cdninstagram.com/rsrc.php') || u.includes('instagram.com/static/');
-            const embedUrl = `https://www.instagram.com/${parsed.type}/${parsed.code}/embed/captioned/`;
+            const cacheKey = parsed.cleanUrl;
+            if (instaThumbCache.has(cacheKey)) return instaThumbCache.get(cacheKey);
 
-            // 1. Try parsing the public Instagram embed HTML via CodeTabs CORS proxy
-            try {
-                const res = await fetch(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(embedUrl)}`);
-                if (res.ok) {
-                    const html = await res.text();
+            // If user pasted a mobile /share/ link, resolve it first
+            if (parsed.isShareLink) {
+                const resolved = await resolveInstagramShareLink(parsed.originalUrl);
+                if (resolved.thumb) {
+                    instaThumbCache.set(cacheKey, resolved.thumb);
+                    return resolved.thumb;
+                }
+                if (resolved.parsed) {
+                    parsed = resolved.parsed;
+                } else {
+                    return null;
+                }
+            }
+
+            // Always prefer Instagram's universal /p/{code}/embed/captioned/ endpoint (works for Photos & Reels)
+            const embedUrl = parsed.embedCaptionedUrl || `https://www.instagram.com/p/${parsed.code}/embed/captioned/`;
+
+            const tryProxyHtml = async (proxyUrl, isJson = false) => {
+                try {
+                    const res = await fetch(proxyUrl);
+                    if (!res.ok) return null;
+                    const html = isJson ? (await res.json())?.contents : await res.text();
                     const extracted = extractThumbFromIgHtml(html);
-                    if (extracted && !isGenericIgAsset(extracted)) {
+                    if (extracted) {
                         const safe = toSafeImageUrl(extracted);
-                        instaThumbCache.set(parsed.cleanUrl, safe);
+                        instaThumbCache.set(cacheKey, safe);
                         return safe;
                     }
-                }
-            } catch (e) { /* try next fallback */ }
+                } catch (e) { /* try next */ }
+                return null;
+            };
 
-            // 2. Try parsing the public Instagram embed HTML via AllOrigins CORS proxy
-            try {
-                const res = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(embedUrl)}`);
-                if (res.ok) {
-                    const html = await res.text();
-                    const extracted = extractThumbFromIgHtml(html);
-                    if (extracted && !isGenericIgAsset(extracted)) {
-                        const safe = toSafeImageUrl(extracted);
-                        instaThumbCache.set(parsed.cleanUrl, safe);
-                        return safe;
-                    }
-                }
-            } catch (e) { /* try next fallback */ }
+            // 1. AllOrigins JSON endpoint on /embed/captioned/
+            let found = await tryProxyHtml(`https://api.allorigins.win/get?url=${encodeURIComponent(embedUrl)}`, true);
+            if (found) return found;
 
-            // 3. Try Microlink metadata on /embed/captioned/ endpoint
+            // 2. CORSProxy.io on /embed/captioned/
+            found = await tryProxyHtml(`https://corsproxy.io/?url=${encodeURIComponent(embedUrl)}`, false);
+            if (found) return found;
+
+            // 3. CodeTabs proxy on /embed/captioned/
+            found = await tryProxyHtml(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(embedUrl)}`, false);
+            if (found) return found;
+
+            // 4. Microlink metadata on /embed/captioned/
             try {
                 const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(embedUrl)}`);
                 if (res.ok) {
                     const json = await res.json();
                     const imgUrl = json?.data?.image?.url;
-                    if (imgUrl && !isGenericIgAsset(imgUrl)) {
+                    if (isUsableIgImageUrl(imgUrl)) {
                         const safe = toSafeImageUrl(imgUrl);
-                        instaThumbCache.set(parsed.cleanUrl, safe);
+                        instaThumbCache.set(cacheKey, safe);
                         return safe;
                     }
                 }
-            } catch (e) { /* try next fallback */ }
+            } catch (e) { /* try next */ }
 
-            // 4. Try Microlink metadata on canonical post/reel URL
+            // 5. Microlink metadata on canonical post/reel URL
             try {
                 const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(parsed.cleanUrl)}`);
                 if (res.ok) {
                     const json = await res.json();
                     const imgUrl = json?.data?.image?.url;
-                    if (imgUrl && !isGenericIgAsset(imgUrl)) {
+                    if (isUsableIgImageUrl(imgUrl)) {
                         const safe = toSafeImageUrl(imgUrl);
-                        instaThumbCache.set(parsed.cleanUrl, safe);
+                        instaThumbCache.set(cacheKey, safe);
                         return safe;
                     }
                 }
-            } catch (e) { /* fallback to live embed iframe */ }
+            } catch (e) { /* try next */ }
+
+            // 6. Jina Reader on /embed/captioned/ (extracts rendered scontent image URLs)
+            found = await tryProxyHtml(`https://r.jina.ai/${embedUrl}`, false);
+            if (found) return found;
 
             return null;
         }
@@ -913,37 +1056,41 @@
             if (!remoteUrl) return '';
             const safeUrl = toSafeImageUrl(remoteUrl);
             if (safeUrl.includes('res.cloudinary.com')) return safeUrl;
-            try {
-                const fd = new FormData();
-                fd.append('file', safeUrl);
-                fd.append('upload_preset', UPLOAD_PRESET);
-                const res = await fetch(CLOUDINARY_URL, { method: 'POST', body: fd });
-                const data = await res.json();
-                if (data && data.secure_url) return data.secure_url;
-            } catch (e) {
-                console.warn("Cloudinary remote cache skipped, using proxied URL:", e);
+            for (const candidate of [safeUrl, remoteUrl]) {
+                try {
+                    const fd = new FormData();
+                    fd.append('file', candidate);
+                    fd.append('upload_preset', UPLOAD_PRESET);
+                    const res = await fetch(CLOUDINARY_URL, { method: 'POST', body: fd });
+                    const data = await res.json();
+                    if (data && data.secure_url) return data.secure_url;
+                } catch (e) { /* try next candidate */ }
             }
             return safeUrl;
         }
 
+        function renderInstagramStyledFallback() {
+            return `
+                <div class="w-full h-full bg-gradient-to-br from-[#1f1229] via-[#111] to-[#1a1408] flex flex-col items-center justify-center p-4 text-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-accent mb-2"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+                    <span class="text-[10px] uppercase tracking-widest text-gray-300">@eyvox_global</span>
+                    <span class="text-[9px] uppercase tracking-widest text-gray-500 mt-1">View on Instagram</span>
+                </div>
+            `;
+        }
+
         function renderInstagramEmbedFallback(link) {
             const parsed = parseInstagramUrl(link);
-            if (parsed) {
+            // Never load an iframe for unresolved /share/ links (Instagram always renders a broken-link error box for them)
+            if (parsed && !parsed.isShareLink && parsed.iframeUrl) {
                 return `
-                    <div class="absolute inset-0 bg-gradient-to-br from-[#1f1229] via-[#111] to-[#1a1408] flex flex-col items-center justify-center text-white/30">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
-                    </div>
+                    ${renderInstagramStyledFallback()}
                     <div class="insta-embed-scaler" data-insta-scaler="1">
-                        <iframe src="https://www.instagram.com/${escHtml(parsed.type)}/${escHtml(parsed.code)}/embed/" scrolling="no" allowtransparency="true" title="Instagram Post"></iframe>
+                        <iframe src="${escHtml(parsed.iframeUrl)}" scrolling="no" allowtransparency="true" title="Instagram Post"></iframe>
                     </div>
                 `;
             }
-            return `
-                <div class="w-full h-full bg-gradient-to-br from-[#2b103a] via-[#161616] to-[#261b08] flex flex-col items-center justify-center p-4 text-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-accent mb-2"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
-                    <span class="text-[10px] uppercase tracking-widest text-gray-300">Instagram Post</span>
-                </div>
-            `;
+            return renderInstagramStyledFallback();
         }
 
         function renderInstagramVisual(link, cachedImage) {
@@ -952,7 +1099,8 @@
                 return `<img src="${escHtml(safeSrc)}" referrerpolicy="no-referrer" onerror="window.handleInstaImgError(this, '${escHtml(link || '')}')" alt="Instagram Post" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-85 group-hover:opacity-100" />`;
             }
             const parsed = parseInstagramUrl(link);
-            const hydrateAttr = parsed ? ` data-insta-hydrate="${escHtml(parsed.cleanUrl)}"` : '';
+            const hydrateUrl = parsed ? parsed.originalUrl : '';
+            const hydrateAttr = hydrateUrl ? ` data-insta-hydrate="${escHtml(hydrateUrl)}"` : '';
             return `<div class="w-full h-full relative"${hydrateAttr}>${renderInstagramEmbedFallback(link)}</div>`;
         }
 
@@ -2048,8 +2196,10 @@
                 appState.adminForm.data.image = '';
                 const previewBox = document.getElementById('insta-live-preview');
                 const statusEl = document.getElementById('insta-fetch-status');
+                const fallbackBox = document.getElementById('insta-manual-fallback');
                 const saveBtn = document.getElementById('insta-save-btn');
                 if (saveBtn) saveBtn.disabled = !trimmed;
+                if (fallbackBox) fallbackBox.classList.add('hidden');
 
                 if (instaFetchTimer) clearTimeout(instaFetchTimer);
 
@@ -2062,40 +2212,115 @@
                 const parsed = parseInstagramUrl(trimmed);
                 if (!parsed) {
                     if (statusEl) statusEl.textContent = 'Enter a valid Instagram Post or Reel URL (e.g. instagram.com/p/... or /reel/...)';
-                    if (previewBox) previewBox.innerHTML = renderInstagramEmbedFallback(trimmed);
+                    if (previewBox) previewBox.innerHTML = renderInstagramStyledFallback();
                     return;
                 }
 
-                if (statusEl) statusEl.textContent = 'Fetching Instagram thumbnail automatically...';
+                if (statusEl) {
+                    statusEl.textContent = parsed.isShareLink
+                        ? 'Resolving Instagram mobile share link & fetching thumbnail...'
+                        : 'Fetching Instagram thumbnail automatically...';
+                }
                 if (previewBox) {
                     previewBox.innerHTML = `<div class="w-full h-full flex flex-col items-center justify-center gap-3 text-accent p-4 text-center"><div class="w-6 h-6 border-2 border-accent border-t-transparent rounded-full animate-spin"></div><span class="text-[11px] uppercase tracking-widest text-gray-300">Loading Thumbnail...</span></div>`;
                 }
 
                 instaFetchTimer = setTimeout(() => {
                     instaFetchPromise = (async () => {
-                        const rawThumb = await fetchInstagramThumbnail(trimmed);
-                        // Ensure user didn't change the link while fetching
-                        if ((appState.adminForm.data.link || '').trim() !== trimmed) return;
+                        let canonicalLink = trimmed;
+                        if (parsed.isShareLink) {
+                            const resolved = await resolveInstagramShareLink(trimmed);
+                            if (resolved.parsed && resolved.parsed.cleanUrl) {
+                                canonicalLink = resolved.parsed.cleanUrl;
+                                appState.adminForm.data.link = canonicalLink;
+                            }
+                        }
+
+                        const rawThumb = await fetchInstagramThumbnail(canonicalLink);
+                        if ((appState.adminForm.data.link || '').trim() !== trimmed && (appState.adminForm.data.link || '').trim() !== canonicalLink) return;
 
                         if (rawThumb) {
                             const permanentUrl = await cacheRemoteImageToCloudinary(rawThumb);
-                            if ((appState.adminForm.data.link || '').trim() !== trimmed) return;
                             appState.adminForm.data.image = permanentUrl;
                             const box = document.getElementById('insta-live-preview');
                             const st = document.getElementById('insta-fetch-status');
-                            if (box) box.innerHTML = renderInstagramVisual(trimmed, permanentUrl);
-                            if (st) st.textContent = '✓ Auto-thumbnail ready!';
+                            const fb = document.getElementById('insta-manual-fallback');
+                            if (box) box.innerHTML = renderInstagramVisual(canonicalLink, permanentUrl);
+                            if (st) st.textContent = '✓ Auto-thumbnail fetched & cached!';
+                            if (fb) fb.classList.add('hidden');
                         } else {
                             const box = document.getElementById('insta-live-preview');
                             const st = document.getElementById('insta-fetch-status');
+                            const fb = document.getElementById('insta-manual-fallback');
                             if (box) {
-                                box.innerHTML = renderInstagramEmbedFallback(trimmed);
+                                box.innerHTML = renderInstagramEmbedFallback(canonicalLink);
                                 setTimeout(scaleInstaEmbeds, 50);
                             }
-                            if (st) st.textContent = 'Using live Instagram embed preview (make sure post is Public).';
+                            if (st) {
+                                st.textContent = parsed.isShareLink
+                                    ? 'Could not resolve mobile /share/ link. Open the post in a browser to copy the /p/... or /reel/... URL, or set a cover image below.'
+                                    : 'Instagram restricted auto-thumbnail for this post (check if Website Embeds are ON in IG settings, or set a cover below).';
+                            }
+                            if (fb) fb.classList.remove('hidden');
                         }
                     })();
                 }, 450);
+            }
+        };
+
+        // One-click auto-fetch & cache thumbnail for an existing Instagram post in Admin
+        window.adminRefreshInstaThumb = async (id, silent = false) => {
+            const post = appState.instagram.find(x => x.id === id);
+            if (!post || !post.link) return false;
+            if (!silent) showToast("Fetching Instagram thumbnail...", "info");
+
+            const parsed = parseInstagramUrl(post.link);
+            if (parsed) {
+                instaThumbCache.delete(parsed.cleanUrl);
+                instaResolvedUrlCache.delete(parsed.originalUrl);
+            }
+
+            let canonicalLink = post.link;
+            if (parsed && parsed.isShareLink) {
+                const resolved = await resolveInstagramShareLink(post.link);
+                if (resolved.parsed && resolved.parsed.cleanUrl) {
+                    canonicalLink = resolved.parsed.cleanUrl;
+                }
+            }
+
+            const rawThumb = await fetchInstagramThumbnail(canonicalLink);
+            if (!rawThumb) {
+                if (!silent) showToast("Instagram blocked auto-fetch for this link. Try editing with direct /p/ or /reel/ URL.", "error");
+                return false;
+            }
+            const permanentUrl = await cacheRemoteImageToCloudinary(rawThumb);
+            try {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'instagram', id), {
+                    link: canonicalLink,
+                    image: permanentUrl,
+                    autoThumbnail: true
+                });
+                if (!silent) showToast("Instagram thumbnail updated!");
+                return true;
+            } catch (e) {
+                if (!silent) showToast("Update failed: " + e.message, "error");
+                return false;
+            }
+        };
+
+        // Refresh thumbnails for all existing Instagram posts at once
+        window.adminRefreshAllInstaThumbs = async () => {
+            if (!appState.instagram.length) return;
+            showToast(`Refreshing ${appState.instagram.length} Instagram thumbnails...`, "info");
+            let updated = 0;
+            for (const post of appState.instagram) {
+                const ok = await window.adminRefreshInstaThumb(post.id, true);
+                if (ok) updated++;
+            }
+            if (updated > 0) {
+                showToast(`Updated ${updated} of ${appState.instagram.length} thumbnails!`);
+            } else {
+                showToast("Could not auto-fetch. Ensure posts are Public with Website Embeds enabled, or use direct /p/ or /reel/ URLs.", "error");
             }
         };
 
@@ -3267,15 +3492,23 @@
                 `;
             } else if (tab === 'instagram') {
                 const linkVal = fData.link || '';
+                const showManualFallback = Boolean(linkVal && !fData.image);
                 area.innerHTML = `
                     <div class="grid md:grid-cols-3 gap-12">
                         <div class="md:col-span-1 bg-[#111] p-8 border border-white/5 space-y-4 h-fit shadow-xl">
                             <h3 class="text-xl uppercase tracking-widest mb-2 text-accent">${isEdit ? 'Edit' : 'Add'} Instagram</h3>
-                            <p class="text-xs text-gray-400 font-light">Paste any public Instagram Post or Reel URL. The thumbnail is fetched automatically—no manual upload needed.</p>
+                            <p class="text-xs text-gray-400 font-light">Paste any public Instagram Post or Reel URL (e.g. <span class="text-gray-300">instagram.com/p/...</span> or <span class="text-gray-300">/reel/...</span>). The thumbnail loads automatically.</p>
                             <input placeholder="https://www.instagram.com/p/... or /reel/..." class="w-full bg-black p-3 border border-white/10 text-white text-sm" value="${escHtml(linkVal)}" oninput="adminUpdateField('link', this.value)" />
-                            <p id="insta-fetch-status" class="text-[11px] text-accent min-h-[16px]">${fData.image ? '✓ Thumbnail ready' : ''}</p>
+                            <p id="insta-fetch-status" class="text-[11px] text-accent min-h-[16px] leading-relaxed">${fData.image ? '✓ Thumbnail ready' : ''}</p>
                             <div id="insta-live-preview" class="relative w-full aspect-square bg-black border border-white/10 overflow-hidden">
                                 ${linkVal ? renderInstagramVisual(linkVal, fData.image) : `<div class="w-full h-full flex flex-col items-center justify-center text-gray-500 p-4 text-center"><span class="text-xs uppercase tracking-widest">Paste an Instagram Post or Reel URL to preview thumbnail</span></div>`}
+                            </div>
+                            <div id="insta-manual-fallback" class="${showManualFallback ? '' : 'hidden'} pt-2 border-t border-white/10 space-y-2">
+                                <p class="text-[11px] text-gray-400">Optional fallback if Instagram blocks this post:</p>
+                                <label class="block text-center text-[11px] uppercase tracking-widest border border-dashed border-white/25 p-2.5 cursor-pointer hover:border-accent text-gray-300 transition-colors">
+                                    <input type="file" class="hidden" accept="image/*" onchange="adminUpload(this, 'image')" />
+                                    <span>Upload Cover Image</span>
+                                </label>
                             </div>
                             <div class="flex gap-4 pt-2">
                                 <button id="insta-save-btn" onclick="adminSave('instagram')" class="flex-1 bg-accent text-black p-3 uppercase font-bold cursor-pointer hover:bg-white transition-colors" ${!linkVal.trim() ? 'disabled style="opacity:0.4"' : ''}>${isEdit ? 'Update' : 'Save'}</button>
@@ -3283,7 +3516,10 @@
                             </div>
                         </div>
                         <div class="md:col-span-2">
-                            <h3 class="text-xl uppercase tracking-widest mb-6">Instagram Posts (${appState.instagram.length})</h3>
+                            <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+                                <h3 class="text-xl uppercase tracking-widest">Instagram Posts (${appState.instagram.length})</h3>
+                                ${appState.instagram.length > 0 ? `<button onclick="window.adminRefreshAllInstaThumbs()" class="px-4 py-2 border border-accent/60 text-accent hover:bg-accent hover:text-black text-xs uppercase tracking-widest font-semibold transition-colors cursor-pointer">↻ Refresh All Thumbnails</button>` : ''}
+                            </div>
                             <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
                                 ${appState.instagram.map(g => `
                                     <div class="relative group aspect-square bg-[#111] border border-white/10 overflow-hidden">
